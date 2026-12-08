@@ -1,0 +1,277 @@
+"""Ideogram 4.6 in ComfyUI: reference images, the prompt rewriter and two fixes. A stand-in until ComfyUI supports all of it itself.
+
+ComfyUI's Ideogram 4 model has no reference input. This node adds it, so the standard "Set Reference Latent" node works.
+When ComfyUI gains native support: delete this node from the graph, nothing else changes."""
+import gc
+import json
+import math
+import warnings
+
+import torch
+import torch.nn.functional as F
+from safetensors import safe_open
+
+import comfy.conds
+import comfy.model_management
+import comfy.sd
+import comfy.utils
+import folder_paths
+from comfy.ldm.ideogram4.model import (IMAGE_POSITION_OFFSET, LLM_TOKEN_INDICATOR, OUTPUT_IMAGE_INDICATOR,
+                                       _split_half_rope_matrix)
+from comfy.ldm.modules.diffusionmodules.model import AttnBlock
+from comfy.patcher_extension import WrappersMP
+from comfy.text_encoders.llama import precompute_freqs_cis
+from comfy_extras.nodes_textgen import _generate_text
+
+
+def _ref_tokens(lat):
+    """ComfyUI latent (1, 32*2*2, gh, gw), 16 px per cell -> (gh/2 * gw/2, 512), 32 px per token, ordered (row, col, channel)."""
+    _, c, gh, gw = lat.shape
+    if gh % 2 or gw % 2:
+        raise ValueError(f"Ideogram 4.6: reference image is {gw * 16}x{gh * 16}, both sides must be multiples of 32")
+    z = lat[0].view(c // 4, 2, 2, gh // 2, 2, gw // 2, 2)           # channel, pi, pj, token row, sub row, token col, sub col
+    return z.permute(3, 5, 4, 1, 6, 2, 0).reshape(gh * gw // 4, c * 4), (gh // 2, gw // 2)
+
+
+def _grid_positions(h, w, start, device):
+    r, c = torch.meshgrid(torch.arange(h, device=device), torch.arange(w, device=device), indexing="ij")
+    return torch.stack([torch.zeros_like(r), r, c], -1).reshape(-1, 3) + start
+
+
+def _forward_with_refs(m, x, timesteps, context, ref_latents, extra, transformer_options, prompt_strength=1.0):
+    """Ideogram4Transformer2DModel._forward with the sequence [text, references, image] instead of [text, image]."""
+    b, _, gh, gw = x.shape
+    dev, dtype, n_text = x.device, x.dtype, context.shape[1]
+    toks, pos, start = [], [torch.arange(n_text, device=dev).view(-1, 1).expand(n_text, 3)], n_text
+    for lat in ref_latents:
+        t, (h, w) = _ref_tokens(lat)
+        toks.append(t); pos.append(_grid_positions(h, w, start, dev)); start += max(h, w) + 1
+    pos.append(_grid_positions(gh, gw, IMAGE_POSITION_OFFSET, dev))
+    e = {k: v.to(dev, dtype) for k, v in extra.items()}
+    refs = F.linear(torch.cat(toks).to(dtype), e["ref_latent_proj.weight"], e["ref_latent_proj.bias"]) + e["ref_indicator_delta"]
+    n_cond = n_text + refs.shape[0]
+
+    kind = torch.zeros(n_cond + gh * gw, dtype=torch.long, device=dev); kind[n_cond:] = 1
+    h = torch.cat([m.llm_cond_proj(m.llm_cond_norm(context)) * prompt_strength, refs.expand(b, -1, -1), m.input_proj(m._img_to_tokens(x))], 1)
+    h = h + m.embed_image_indicator(kind, out_dtype=h.dtype)
+    adaln = F.silu(m.adaln_proj(m.t_embedding(1.0 - timesteps, dtype=dtype).unsqueeze(1)))
+    freqs = _split_half_rope_matrix(precompute_freqs_cis(m.head_dim, torch.cat(pos).transpose(0, 1), m.rope_theta,
+                                                         rope_dims=m.mrope_section, interleaved_mrope=True, device=dev))
+    for layer in m.layers:
+        h = layer(h, None, freqs, adaln, transformer_options=transformer_options)
+    return -m._tokens_to_img(m.final_layer(h[:, n_cond:], adaln), gh, gw)
+
+
+def patch(model, extra, prompt_strength=1.0):
+    model = model.clone()
+    base = model.model
+
+    def extra_conds(**kwargs):
+        out = type(base).extra_conds(base, **kwargs)
+        refs = kwargs.get("reference_latents")
+        if refs is not None:
+            out["ref_latents"] = comfy.conds.CONDList([base.process_latent_in(r) for r in refs])
+        return out
+
+    def extra_conds_shapes(**kwargs):                               # lets ComfyUI reserve memory for the references
+        refs = kwargs.get("reference_latents")
+        return {} if refs is None else {"ref_latents": [1, 128, sum(r.numel() for r in refs) // 128]}
+
+    def wrapper(executor, x, timesteps, context=None, attention_mask=None, transformer_options={}, **kwargs):
+        refs = kwargs.pop("ref_latents", None)
+        if not refs or context is None:
+            return executor(x, timesteps, context, attention_mask, transformer_options, **kwargs)
+        if attention_mask is not None:
+            raise ValueError("Ideogram 4.6: prompts of different lengths can't share a batch when reference images are used")
+        return _forward_with_refs(executor.class_obj, x, timesteps, context, refs, extra, transformer_options, prompt_strength)
+
+    model.add_object_patch("extra_conds", extra_conds)
+    model.add_object_patch("extra_conds_shapes", extra_conds_shapes)
+    model.add_object_patch("memory_usage_factor_conds", ("ref_latents",))
+    model.add_wrapper_with_key(WrappersMP.DIFFUSION_MODEL, "ideogram46_reference", wrapper)
+    return model
+
+
+class Ideogram46Reference:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"model": ("MODEL",), "reference_weights": (folder_paths.get_filename_list("model_patches"),),
+                             "prompt_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 2.0, "step": 0.05, "tooltip": "How hard the text pushes when a reference image is used. 1 = the model as released. Lower it if a large final comes out rough or over-sharpened. No effect without a reference."})}}
+
+    RETURN_TYPES = ("MODEL",)
+    FUNCTION = "apply"
+    CATEGORY = "model/patch"
+    DESCRIPTION = "Makes Ideogram 4.6 listen to Set Reference Latent."
+
+    def apply(self, model, reference_weights, prompt_strength=1.0):
+        sd = comfy.utils.load_torch_file(folder_paths.get_full_path_or_raise("model_patches", reference_weights), safe_load=True)
+        return (patch(model, sd, prompt_strength),)
+
+
+def raw_last_layer(clip):
+    """Ideogram reads the encoder's last layer before the final norm. ComfyUI 0.47.0 gets that right for the text-only encoder file, but
+    the full one (vision + text generation) hands over the normed layer. Only this copy of the encoder changes; text generation needs the norm."""
+    name = getattr(clip.cond_stage_model, "clip", None)
+    if not hasattr(getattr(getattr(clip.cond_stage_model, name or "", None), "transformer", None), "visual"):
+        return clip                                                 # text-only file: already right
+    clip = clip.clone()
+    clip.patcher.add_object_patch(f"{name}.transformer.model.norm", torch.nn.Identity())
+    return clip
+
+
+class Ideogram46TextEncoder:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"clip": ("CLIP",)}}
+
+    RETURN_TYPES = ("CLIP",)
+    FUNCTION = "apply"
+    CATEGORY = "model/patch"
+    DESCRIPTION = "Gives Ideogram the text features it was trained on. Put it between the text encoder and CLIP Text Encode, not before Generate Text."
+
+    def apply(self, clip):
+        return (raw_last_layer(clip),)
+
+
+def sliced_attention(q, k, v, limit=2 ** 28):
+    """The VAE's attention over all H*W cells, a slice of queries at a time. Same result; a Mac refuses the 4 MP version in one piece."""
+    shape = q.shape
+    q, k, v = (t.flatten(2).transpose(1, 2).unsqueeze(1).contiguous() for t in (q, k, v))
+    step = max(1, limit // k.shape[2])
+    return torch.cat([F.scaled_dot_product_attention(s, k, v) for s in q.split(step, 2)], 2).squeeze(1).transpose(1, 2).reshape(shape)
+
+
+class Ideogram46VAE:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"vae": ("VAE",)}}
+
+    RETURN_TYPES = ("VAE",)
+    FUNCTION = "apply"
+    CATEGORY = "model/patch"
+    DESCRIPTION = "Lets a Mac decode a 4 MP picture in one piece, so no tiles and no tone shifts between them. Put it between the VAE loader and VAE Decode."
+
+    def apply(self, vae):
+        blocks = [m for m in vae.first_stage_model.modules() if isinstance(m, AttnBlock)]
+        if not blocks:
+            raise ValueError("Ideogram 4.6: this VAE has no attention block to slice, is it the Ideogram 4.6 VAE?")
+        for m in blocks:                                            # same maths, so changing the loaded VAE itself is harmless
+            m.optimized_attention = sliced_attention
+        return (vae,)
+
+
+TE_NAMES = {"model.language_model.": "model.", "model.visual.": "visual.", "lm_head.": "model.lm_head."}    # file -> ComfyUI
+LORA_PREFIX = "text_encoders.qwen3vl_8b.transformer."
+
+
+def te_name(k):
+    return next((new + k[len(old):] for old, new in TE_NAMES.items() if k.startswith(old)), k)
+
+
+def merged_weights(te_path, lora_path, device):
+    """(file name, weight) one at a time: fp8 unpacked, rewriter added, bf16. Unpacking once here is what makes text generation fast on a Mac."""
+    with safe_open(te_path, "pt") as te, safe_open(lora_path, "pt") as lora:
+        names, lnames, used = set(te.keys()), set(lora.keys()), 0
+        for k in sorted(names):
+            if k.endswith((".weight_scale", ".comfy_quant")):
+                continue
+            t, base = te.get_tensor(k), k.removesuffix("weight")
+            a = f"{LORA_PREFIX}{te_name(base)}lora_A.weight"
+            scale, has_lora = base + "weight_scale", k.endswith(".weight") and a in lnames
+            if k.endswith(".weight") and scale in names:
+                t = t.float().to(device) * te.get_tensor(scale).float().to(device)
+            if has_lora:
+                down = lora.get_tensor(a).float().to(device)
+                up = lora.get_tensor(a.replace("lora_A", "lora_B")).float().to(device)
+                strength = lora.get_tensor(a.replace("lora_A.weight", "alpha")).item() / down.shape[0]
+                t = t.to(device, torch.float32) + up @ down * strength
+                used += 1
+            yield k, t.to(device, torch.bfloat16)
+        if used != sum(k.endswith("lora_A.weight") for k in lnames):
+            raise ValueError("Ideogram 4.6: the rewriter LoRA does not fit this text encoder")
+
+
+def load_rewriter(te_path, lora_path, device):
+    with safe_open(te_path, "pt") as f:                             # shapes only: ComfyUI builds an empty model, the weights go in after
+        shapes = {k: torch.empty(f.get_slice(k).get_shape(), dtype=torch.bfloat16, device="meta")
+                  for k in f.keys() if not k.endswith((".weight_scale", ".comfy_quant"))}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")                             # "copying to a meta parameter is a no-op": intended
+        clip = comfy.sd.load_text_encoder_state_dicts([shapes], clip_type=comfy.sd.CLIPType.IDEOGRAM4, disable_dynamic=True, model_options={
+            "load_device": device, "offload_device": device, "initial_device": torch.device("meta"), "dtype": torch.bfloat16})
+    te = getattr(clip.cond_stage_model, clip.cond_stage_model.clip).transformer
+    te.load_state_dict({te_name(k): v for k, v in merged_weights(te_path, lora_path, device)}, strict=False, assign=True)
+    empty = [n for n, t in [*clip.cond_stage_model.named_parameters(), *clip.cond_stage_model.named_buffers()] if t.is_meta and ".transformer." in n]
+    if empty:
+        raise ValueError(f"Ideogram 4.6: the text encoder file lacks {empty[:3]}")
+    for m in clip.cond_stage_model.modules():                       # what is left has nothing to do with text generation
+        for n, p in list(m._parameters.items()):
+            if p is not None and p.is_meta:
+                m._parameters[n] = torch.nn.Parameter(torch.zeros(p.shape, dtype=p.dtype, device=device), requires_grad=False)
+    return clip
+
+
+MERGED = "already in the text encoder file"                          # NVIDIA: int8 file with the rewriter merged in, loaded by ComfyUI itself
+
+ASPECTS = ((2, 3), (3, 2), (3, 4), (4, 3), (9, 16), (16, 9), (21, 9), (1, 1))
+
+
+def clean_caption(data):
+    """What Ideogram does with the rewriter's answer: no aspect ratio, no boxes, element keys in the trained order."""
+    data.pop("aspect_ratio", None)
+    comp = data.get("compositional_deconstruction")
+    if isinstance(comp, dict) and isinstance(comp.get("elements"), list):
+        order = ("type", "text", "desc", "color_palette")
+        comp["elements"] = [{k: e[k] for k in (*order, *e) if k in e and k != "bbox"} if isinstance(e, dict) else e for e in comp["elements"]]
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+class Ideogram46Rewriter:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "text_encoder": (folder_paths.get_filename_list("text_encoders"),), "rewriter": ([MERGED] + folder_paths.get_filename_list("loras"),),
+            "prompt": ("STRING", {"forceInput": True}), "brief_instructions": ("STRING", {"forceInput": True}),
+            "caption_instructions": ("STRING", {"forceInput": True}), "width": ("INT", {"forceInput": True}), "height": ("INT", {"forceInput": True}),
+            "seed": ("INT", {"default": 42, "min": 0, "max": 2 ** 64 - 1})}, "hidden": {"node_id": "UNIQUE_ID"}}
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("caption",)
+    FUNCTION = "rewrite"
+    CATEGORY = "text"
+    DESCRIPTION = ("Ideogram's own two rewriting steps: prompt -> brief -> caption. Holds about 17 GB while it writes (about 10 GB with a merged "
+                   "int8 file) and gives it back before the picture starts. Runs again only when the prompt, shape or seed changes.")
+
+    def rewrite(self, text_encoder, rewriter, prompt, brief_instructions, caption_instructions, width, height, seed, node_id=None):
+        mm = comfy.model_management
+        a, b = min(ASPECTS, key=lambda r: abs(math.log(width / height * r[1] / r[0])))
+        mm.unload_all_models()
+        te_path = folder_paths.get_full_path_or_raise("text_encoders", text_encoder)
+        if rewriter == MERGED:
+            clip = comfy.sd.load_clip([te_path], clip_type=comfy.sd.CLIPType.IDEOGRAM4)
+        else:
+            clip = load_rewriter(te_path, folder_paths.get_full_path_or_raise("loras", rewriter), mm.get_torch_device())
+
+        def write(instructions, text):
+            tokens = clip.tokenize(f"Aspect ratio: {a}:{b}\nPrompt: {text}", skip_template=False, min_length=1, thinking=False, system_prompt=instructions)
+            out = _generate_text(clip, tokens, node_id, do_sample=True, max_length=4096, temperature=0.7, top_k=20, top_p=0.8, min_p=0.0,
+                                 repetition_penalty=1.0, presence_penalty=0.0, seed=seed)
+            try:
+                return json.loads(out[out.index("{"):out.rindex("}") + 1])
+            except ValueError:
+                raise ValueError(f"Ideogram 4.6: the rewriter did not finish its text, try another rewriter seed. It wrote: {out[:300]}")
+
+        try:
+            caption = write(caption_instructions, write(brief_instructions, prompt)["prompt"])
+        finally:
+            mm.unload_model_and_clones(clip.patcher)
+            del clip, write
+            gc.collect()
+            mm.soft_empty_cache()
+        return (clean_caption(caption),)
+
+
+NODE_CLASS_MAPPINGS = {"Ideogram46Reference": Ideogram46Reference, "Ideogram46TextEncoder": Ideogram46TextEncoder, "Ideogram46VAE": Ideogram46VAE,
+                       "Ideogram46Rewriter": Ideogram46Rewriter}
+NODE_DISPLAY_NAME_MAPPINGS = {"Ideogram46Reference": "Ideogram 4.6 Reference Support", "Ideogram46TextEncoder": "Ideogram 4.6 Text Encoder Fix",
+                              "Ideogram46VAE": "Ideogram 4.6 VAE Fix (Mac)", "Ideogram46Rewriter": "Ideogram 4.6 Prompt Rewriter"}

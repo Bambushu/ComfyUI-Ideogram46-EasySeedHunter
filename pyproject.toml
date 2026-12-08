@@ -1,0 +1,12 @@
+[project]
+name = "comfyui-ideogram46-easyseedhunter"
+description = "Ideogram 4.6 in ComfyUI: reference images, the prompt rewriter, and an Easy Seed Hunter workflow for Mac and 12 GB NVIDIA cards."
+version = "1.0.0"
+license = { file = "LICENSE" }
+
+[project.urls]
+Repository = "https://github.com/Bambushu/ComfyUI-Ideogram46-EasySeedHunter"
+
+[tool.comfy]
+PublisherId = "bambushu"
+DisplayName = "Ideogram 4.6 Easy Seed Hunter"
