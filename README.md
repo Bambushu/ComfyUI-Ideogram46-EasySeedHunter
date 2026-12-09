@@ -1,6 +1,6 @@
 # Ideogram 4.6 Easy Seed Hunter for ComfyUI
 
-Hunt small, finish big. Make 4 quick previews, pick one, and render that same picture at up to 16 MP. There is one workflow for NVIDIA and one for Apple Silicon. The NVIDIA version runs on a 12 GB RTX 3060, also at 16 MP.
+Hunt small, finish big. Make 4 quick previews, pick one, and render that same picture at up to 8 MP. There is one workflow for NVIDIA and one for Apple Silicon. The NVIDIA version runs on a 12 GB RTX 3060.
 
 This repo has the two workflows and the four small nodes they need. It is a community project, not an official Ideogram release.
 
@@ -43,17 +43,17 @@ One run per row, 2:3 portrait.
 | First preview, with the prompt rewriter | 84 s | 146 s |
 | Next preview, same prompt | 17 s | 44 s |
 | 4 MP final | about 3 min | about 5.5 min |
-| 8 MP final | about 9 min | not tested |
-| 16 MP final | about 32 min (estimate) | not tested |
+| 8 MP final | about 9 min | about 17 min |
+| 16 MP final (experimental) | about 32 min (estimate) | about 70 min |
 | Peak memory | 11.6 GB on the card, 19 GB RAM | 27 GB |
 
-Previews are a quarter of the final size, so the preview times are for a 4 MP final. The 16 MP time comes from a short run of 3 steps. My complete renders so far go up to 8 MP. I have not tested a PC with 16 GB of RAM or a Mac with less than 48 GB.
+Previews are a quarter of the final size, so the preview times are for a 4 MP final. The 3060 time for 16 MP comes from a short run of 3 steps. 16 MP is experimental: my one full 16 MP render, on the Mac, had a visible seam and missing letters. I have not tested a PC with 16 GB of RAM or a Mac with less than 48 GB.
 
 ## The nodes
 - **Reference Support**: makes ComfyUI's own *Set Reference Latent* node work with Ideogram 4.6. `prompt_strength` softens the text when a large final comes out too sharp.
 - **Prompt Rewriter**: Ideogram's own two rewriting steps. It frees its memory before the picture starts.
 - **Text Encoder Fix**: ComfyUI 0.47.0 hands over the last layer of the full Qwen3-VL file after its final norm, and Ideogram expects it before. Without the fix the details of the picture change.
-- **VAE Fix (Mac)**: decodes 4 MP in one piece, so there are no tone shifts between tiles.
+- **VAE Fix (Mac)**: decodes large pictures without tiles, so there are no tone shifts between them.
 
 On a Mac, the 4 MP final differs from Ideogram's own code by 0.3 out of 255 on average, with the same caption and noise (one picture compared).
 

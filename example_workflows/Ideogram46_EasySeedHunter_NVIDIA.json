@@ -165,10 +165,10 @@
    "outputs": [],
    "title": "Good to know",
    "widgets_values": [
-    "## Good to know\n- **Prompt rewriter**: Ideogram's own rewriter turns your text into the caption the model was trained on. It runs once per prompt; the next seeds reuse it. Switch it off to send your prompt as it is. Another *wording seed* gives other wording.\n- **Why not the same seed at a bigger size?** That gives a different picture. The final takes your pick and renders it again.\n- **Size**: up to 16 MP, also on 12 GB. On an RTX 3060 the final takes about 3 minutes at 4 MP and 9 at 8 MP. Estimates: 20 minutes at 12 MP, 32 at 16 MP. The hunt picture is a quarter of the final.\n- **Final looks rough or too sharp?** Lower *prompt_strength* on the Final box.\n- **Recipe**: Euler, no CFG, hunt 8 steps, final 12. Open a box with the icon in its top right corner."
+    "## Good to know\n- **Prompt rewriter**: Ideogram's own rewriter turns your text into the caption the model was trained on. It runs once per prompt; the next seeds reuse it. Switch it off to send your prompt as it is. Another *wording seed* gives other wording.\n- **Why not the same seed at a bigger size?** That gives a different picture. The final takes your pick and renders it again.\n- **Size**: up to 8 MP, also on 12 GB. On an RTX 3060 the final takes about 3 minutes at 4 MP and 9 at 8 MP. You can set 16 MP, but that is experimental: my one full 16 MP render had a visible seam and missing letters. The hunt picture is a quarter of the final.\n- **Final looks rough or too sharp?** Lower *prompt_strength* on the Final box.\n- **Recipe**: Euler, no CFG, hunt 8 steps, final 12. Open a box with the icon in its top right corner."
    ],
    "widgets_values_named": {
-    "text": "## Good to know\n- **Prompt rewriter**: Ideogram's own rewriter turns your text into the caption the model was trained on. It runs once per prompt; the next seeds reuse it. Switch it off to send your prompt as it is. Another *wording seed* gives other wording.\n- **Why not the same seed at a bigger size?** That gives a different picture. The final takes your pick and renders it again.\n- **Size**: up to 16 MP, also on 12 GB. On an RTX 3060 the final takes about 3 minutes at 4 MP and 9 at 8 MP. Estimates: 20 minutes at 12 MP, 32 at 16 MP. The hunt picture is a quarter of the final.\n- **Final looks rough or too sharp?** Lower *prompt_strength* on the Final box.\n- **Recipe**: Euler, no CFG, hunt 8 steps, final 12. Open a box with the icon in its top right corner."
+    "text": "## Good to know\n- **Prompt rewriter**: Ideogram's own rewriter turns your text into the caption the model was trained on. It runs once per prompt; the next seeds reuse it. Switch it off to send your prompt as it is. Another *wording seed* gives other wording.\n- **Why not the same seed at a bigger size?** That gives a different picture. The final takes your pick and renders it again.\n- **Size**: up to 8 MP, also on 12 GB. On an RTX 3060 the final takes about 3 minutes at 4 MP and 9 at 8 MP. You can set 16 MP, but that is experimental: my one full 16 MP render had a visible seam and missing letters. The hunt picture is a quarter of the final.\n- **Final looks rough or too sharp?** Lower *prompt_strength* on the Final box.\n- **Recipe**: Euler, no CFG, hunt 8 steps, final 12. Open a box with the icon in its top right corner."
    },
    "color": "#222",
    "bgcolor": "#000"
@@ -3206,10 +3206,10 @@
       ],
       "title": "re-render instruction (no detail words: they get overdone)",
       "widgets_values": [
-       "Edit image 1. Keep the whole picture exactly as it is: the same characters, faces, expressions, poses, clothes, objects, framing, background, colours and light. Only render it again at full resolution, with every line of text spelled exactly as in image 1 and no new text added anywhere."
+       "Edit image 1. Keep the whole picture exactly as it is: the same characters, faces, expressions, poses, clothes, objects, framing, background, colours and light. Only render it again at full resolution, with every line of text in the same place and spelled exactly as in image 1."
       ],
       "widgets_values_named": {
-       "value": "Edit image 1. Keep the whole picture exactly as it is: the same characters, faces, expressions, poses, clothes, objects, framing, background, colours and light. Only render it again at full resolution, with every line of text spelled exactly as in image 1 and no new text added anywhere."
+       "value": "Edit image 1. Keep the whole picture exactly as it is: the same characters, faces, expressions, poses, clothes, objects, framing, background, colours and light. Only render it again at full resolution, with every line of text in the same place and spelled exactly as in image 1."
       }
      },
      {

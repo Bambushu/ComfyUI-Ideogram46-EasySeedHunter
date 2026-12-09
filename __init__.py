@@ -24,6 +24,9 @@ from comfy.text_encoders.llama import precompute_freqs_cis
 from comfy_extras.nodes_textgen import _generate_text
 
 
+LARGE = 20000                                                       # tokens; a 4 MP final has about 17500
+
+
 def _ref_tokens(lat):
     """ComfyUI latent (1, 32*2*2, gh, gw), 16 px per cell -> (gh/2 * gw/2, 512), 32 px per token, ordered (row, col, channel)."""
     _, c, gh, gw = lat.shape
@@ -59,7 +62,18 @@ def _forward_with_refs(m, x, timesteps, context, ref_latents, extra, transformer
                                                          rope_dims=m.mrope_section, interleaved_mrope=True, device=dev))
     for layer in m.layers:
         h = layer(h, None, freqs, adaln, transformer_options=transformer_options)
+        if dev.type == "mps" and h.shape[1] > LARGE:                # a Mac keeps every layer's leftovers until it starts swapping
+            torch.mps.synchronize()
+            torch.mps.empty_cache()
     return -m._tokens_to_img(m.final_layer(h[:, n_cond:], adaln), gh, gw)
+
+
+def small_blocks(attention, q, k, v, *args, **kwargs):
+    """ComfyUI sizes its attention blocks by free memory, up to 20 GB at 16 MP on a Mac. Same maths in blocks of about 1.5 GB. Up to 4 MP nothing changes."""
+    n = k.shape[2]
+    if n <= LARGE:
+        return attention(q, k, v, *args, **kwargs)
+    return torch.cat([attention(s, k, v, *args, **kwargs) for s in q.split(2048 * LARGE // n, 2)], 1)
 
 
 def patch(model, extra, prompt_strength=1.0):
@@ -83,6 +97,8 @@ def patch(model, extra, prompt_strength=1.0):
             return executor(x, timesteps, context, attention_mask, transformer_options, **kwargs)
         if attention_mask is not None:
             raise ValueError("Ideogram 4.6: prompts of different lengths can't share a batch when reference images are used")
+        if x.device.type == "mps":
+            transformer_options = {"optimized_attention_override": small_blocks, **transformer_options}
         return _forward_with_refs(executor.class_obj, x, timesteps, context, refs, extra, transformer_options, prompt_strength)
 
     model.add_object_patch("extra_conds", extra_conds)
@@ -141,6 +157,49 @@ def sliced_attention(q, k, v, limit=2 ** 28):
     return torch.cat([F.scaled_dot_product_attention(s, k, v) for s in q.split(step, 2)], 2).squeeze(1).transpose(1, 2).reshape(shape)
 
 
+def conv_strips(conv, xs, norm=None, scale=1):
+    """conv(silu(norm(x))) for a picture cut into rows: the norm is measured over the whole picture and every strip borrows a row from its neighbours."""
+    if norm is not None:
+        size = sum(x.shape[2] for x in xs)
+        mean = sq = 0.0
+        for x in xs:
+            g = x.reshape(norm.num_groups, -1).float()
+            mean, sq = mean + g.mean(1).cpu().double() * x.shape[2] / size, sq + g.square().mean(1).cpu().double() * x.shape[2] / size
+        per = norm.num_channels // norm.num_groups
+        scl = (sq - mean ** 2 + norm.eps).rsqrt()
+        wide = lambda t: t.repeat_interleave(per).float().to(xs[0].device)
+        w = norm.weight.to(xs[0].device).float() * wide(scl)
+        b = (norm.bias.to(xs[0].device).float() - w * wide(mean)).view(1, -1, 1, 1)
+        w = w.view(1, -1, 1, 1)
+    out = []
+    for i, x in enumerate(xs):
+        x = torch.cat([*([xs[i - 1][:, :, -1:]] if i else []), x, *([xs[i + 1][:, :, :1]] if i + 1 < len(xs) else [])], 2)
+        if norm is not None:
+            x = F.silu((x.float() * w + b).to(x.dtype))
+        if scale > 1:
+            x = F.interpolate(x, scale_factor=scale, mode="nearest")
+        x = conv(x)
+        top = scale if i else 0
+        out.append(x[:, :, top:x.shape[2] - (scale if i + 1 < len(xs) else 0)].clone())
+    return out
+
+
+def decode_strips(d, z):
+    """ComfyUI's decoder with the picture in strips from the first upsampling on. Same result as one piece, a fraction of the memory."""
+    h = d.mid.block_2(d.mid.attn_1(d.mid.block_1(d.conv_in(z), None)), None)
+    xs = [s.clone() for s in h.split(32, 2)]
+    del h
+    for i in reversed(range(d.num_resolutions)):
+        for block in d.up[i].block:
+            hs = conv_strips(block.conv2, conv_strips(block.conv1, xs, block.norm1), block.norm2)
+            for j, h in enumerate(hs):
+                xs[j] = (xs[j] if block.in_channels == block.out_channels else block.nin_shortcut(xs[j])) + h
+                hs[j] = None
+        if i:
+            xs = conv_strips(d.up[i].upsample.conv, xs, scale=2)
+    return torch.cat(conv_strips(d.conv_out, xs, d.norm_out), 2)
+
+
 class Ideogram46VAE:
     @classmethod
     def INPUT_TYPES(cls):
@@ -149,7 +208,7 @@ class Ideogram46VAE:
     RETURN_TYPES = ("VAE",)
     FUNCTION = "apply"
     CATEGORY = "model/patch"
-    DESCRIPTION = "Lets a Mac decode a 4 MP picture in one piece, so no tiles and no tone shifts between them. Put it between the VAE loader and VAE Decode."
+    DESCRIPTION = "Lets a Mac decode large pictures without tiles, so there are no tone shifts between them. Put it between the VAE loader and VAE Decode."
 
     def apply(self, vae):
         blocks = [m for m in vae.first_stage_model.modules() if isinstance(m, AttnBlock)]
@@ -157,6 +216,8 @@ class Ideogram46VAE:
             raise ValueError("Ideogram 4.6: this VAE has no attention block to slice, is it the Ideogram 4.6 VAE?")
         for m in blocks:                                            # same maths, so changing the loaded VAE itself is harmless
             m.optimized_attention = sliced_attention
+        decoder = vae.first_stage_model.decoder
+        decoder.forward = lambda z, **kwargs: decode_strips(decoder, z)
         return (vae,)
 
 
