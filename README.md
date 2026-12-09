@@ -53,6 +53,8 @@ Previews are a quarter of the final size, so the preview times are for a 4 MP fi
 - **Text Encoder Fix**: ComfyUI 0.47.0 hands over the last layer of the full Qwen3-VL file after its final norm, and Ideogram expects it before. Without the fix the details of the picture change.
 - **VAE Fix (Mac)**: decodes large pictures without tiles, so there are no tone shifts between them.
 
+ComfyUI's own code after 0.47.0 handles the offset, the latent statistics and references itself. The loaders and Reference Support see that and step aside, so the workflow runs on both (tested on a Mac against ComfyUI master of 9 December 2026).
+
 On a Mac, with the same caption and noise, the 4 MP final differs from a render by Ideogram's own code by 6.5 out of 255 on average: the same picture, with the small differences int8 rounding brings (one picture compared).
 
 ## Good to know

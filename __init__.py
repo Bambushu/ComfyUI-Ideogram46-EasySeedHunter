@@ -13,13 +13,13 @@ import torch.nn.functional as F
 from safetensors import safe_open
 
 import comfy.conds
+import comfy.latent_formats
 import comfy.model_management
 import comfy.sd
 import comfy.utils
 import folder_paths
 import nodes
-from comfy.ldm.ideogram4.model import (IMAGE_POSITION_OFFSET, LLM_TOKEN_INDICATOR, OUTPUT_IMAGE_INDICATOR,
-                                       _split_half_rope_matrix)
+from comfy.ldm.ideogram4.model import IMAGE_POSITION_OFFSET, _split_half_rope_matrix
 from comfy.ldm.modules.diffusionmodules.model import AttnBlock
 from comfy.patcher_extension import WrappersMP
 from comfy.text_encoders.llama import precompute_freqs_cis
@@ -150,6 +150,35 @@ class Ideogram46ModelLoader:
         return (model,)
 
 
+class ScaledProj(torch.nn.Module):
+    """The text projection, scaled while a reference image is in the batch."""
+    def __init__(self, proj, strength):
+        super().__init__()
+        self.proj, self.strength, self.active = proj, strength, False
+
+    def forward(self, x):
+        y = self.proj(x)
+        return y * self.strength if self.active else y
+
+
+def native_strength(model, strength):
+    if strength == 1.0:
+        return model
+    model = model.clone()
+    scaled = ScaledProj(model.model.diffusion_model.llm_cond_proj, strength)
+
+    def wrapper(executor, *args, **kwargs):
+        scaled.active = bool(kwargs.get("ref_latents"))
+        try:
+            return executor(*args, **kwargs)
+        finally:
+            scaled.active = False
+
+    model.add_object_patch("diffusion_model.llm_cond_proj", scaled)
+    model.add_wrapper_with_key(WrappersMP.DIFFUSION_MODEL, "ideogram46_strength", wrapper)
+    return model
+
+
 class Ideogram46Reference:
     @classmethod
     def INPUT_TYPES(cls):
@@ -162,6 +191,8 @@ class Ideogram46Reference:
     DESCRIPTION = "Makes Ideogram 4.6 listen to Set Reference Latent. Reads the reference weights from the model file."
 
     def apply(self, model, prompt_strength=1.0):
+        if getattr(model.model.diffusion_model, "ref_latent_proj", None) is not None:
+            return (native_strength(model, prompt_strength),)      # ComfyUI reads references itself (after 0.47.0)
         w = read_ref_weights(model_file(model))
         r = w["reference_latent_indicator.weight"].float()
         extra = {"ref_latent_proj.weight": w["ref_latent_proj.weight"], "ref_latent_proj.bias": w["ref_latent_proj.bias"], "ref_indicator_delta": r[1] - r[0]}
@@ -281,6 +312,8 @@ class Ideogram46VAELoader:
 
     def load(self, vae_name):
         vae = nodes.VAELoader().load_vae(vae_name)[0]
+        if hasattr(comfy.latent_formats, "Ideogram46"):
+            return (vae,)                                           # ComfyUI converts the latents itself (after 0.47.0): stock VAE
         ideogram_stats(vae.patcher)
         init = vae.patcher.cached_patcher_init                      # ComfyUI may rebuild the VAE from its file (multi-GPU): keep the stats then too
         if init:
