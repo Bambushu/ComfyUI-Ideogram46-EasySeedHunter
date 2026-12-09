@@ -11,20 +11,17 @@ This repo has the two workflows and the four small nodes they need. It is a comm
    git clone https://github.com/Bambushu/ComfyUI-Ideogram46-EasySeedHunter
    ```
 3. Open the workflow for your machine from `example_workflows`.
-4. Press **Download all** when ComfyUI reports missing models. It skips `ideogram46_reference` while the Final group is off, so get that one from the list below.
+4. Download the four model files below. ComfyUI lists them when you open the workflow.
 
 ## Model files
-All from [bambushu/Ideogram-4.6-ComfyUI](https://huggingface.co/bambushu/Ideogram-4.6-ComfyUI), converted from Ideogram's fp8 release.
+Ideogram's own ComfyUI files from [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy). Mac and NVIDIA use the same four. The repo is gated: log in to Hugging Face and accept Ideogram's terms on that page first, then the links work.
 
-| Folder in `models/` | Mac | NVIDIA |
+| Folder in `models/` | File | Size |
 |---|---|---|
-| `diffusion_models` | `ideogram46_fp8` (9.3 GB) | `ideogram46_int8` (9.3 GB) |
-| `text_encoders` | `ideogram46_qwen3vl_8b_fp8` (10 GB) | `ideogram46_qwen3vl_8b_int8` (10.4 GB) |
-| prompt rewriter | `loras/ideogram46_prompt_rewriter` (1.7 GB) | `text_encoders/ideogram46_qwen3vl_8b_rewriter_int8` (10.4 GB) |
-| `model_patches` | `ideogram46_reference` (9 MB) | same file |
-| `vae` | `ideogram46_vae` (168 MB) | same file |
-
-The fp8 files do not run on NVIDIA cards in ComfyUI. Use the int8 ones there.
+| `diffusion_models` | [`ideogram_4.6_int8_convrot.safetensors`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_int8_convrot.safetensors) | 9.6 GB |
+| `text_encoders` | [`qwen3vl_8b_int8_convrot.safetensors`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors) | 9.4 GB |
+| `loras` | [`qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors) (the prompt rewriter) | 840 MB |
+| `vae` | [`flux2-vae.safetensors`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/vae/flux2-vae.safetensors) | 336 MB |
 
 ## How to use
 1. Write your prompt. Put text that must be readable in "double quotes".
@@ -36,26 +33,27 @@ The fp8 files do not run on NVIDIA cards in ComfyUI. Use the int8 ones there.
 The same seed at a bigger size gives a different picture. That is why the final takes your pick as a reference image and renders it again.
 
 ## Speed
-One run per row, 2:3 portrait.
+One run per row, 2:3 portrait, Ideogram's int8_convrot files.
 
 | | RTX 3060 12 GB | M5 Pro 48 GB |
 |---|---|---|
-| First preview, with the prompt rewriter | 84 s | 146 s |
-| Next preview, same prompt | 17 s | 44 s |
-| 4 MP final | about 3 min | about 5.5 min |
-| 8 MP final | about 9 min | about 17 min |
-| 16 MP final (experimental) | about 32 min (estimate) | about 70 min |
-| Peak memory | 11.6 GB on the card, 19 GB RAM | 27 GB |
+| First preview, with the prompt rewriter | 85 s | 3.5 min |
+| Next preview, same prompt | 15 s | about 75 s |
+| 4 MP final, whole run from cold | about 3 min | about 11 min (final alone 7 min) |
+| 8 MP final, whole run from cold | about 7 min | roughly 20 min (estimate) |
+| Peak memory | 11.5 GB on the card, 19 GB RAM | 23 GB |
 
-Previews are a quarter of the final size, so the preview times are for a 4 MP final. The 3060 time for 16 MP comes from a short run of 3 steps. 16 MP is experimental: my one full 16 MP render, on the Mac, had a visible seam and missing letters. I have not tested a PC with 16 GB of RAM or a Mac with less than 48 GB.
+Previews are a quarter of the final size, so the preview times are for a 4 MP final. The Mac's next-preview and 8 MP times are worked out from its measured speed per step, not timed whole. 16 MP is experimental: my one full 16 MP render, on the Mac, had a visible seam and missing letters. I have not tested a PC with 16 GB of RAM or a Mac with less than 48 GB.
 
 ## The nodes
-- **Reference Support**: makes ComfyUI's own *Set Reference Latent* node work with Ideogram 4.6. `prompt_strength` softens the text when a large final comes out too sharp.
-- **Prompt Rewriter**: Ideogram's own two rewriting steps. It frees its memory before the picture starts.
+- **Model Loader**: Ideogram 4.6 adds a fixed offset to every picture token. ComfyUI 0.47 leaves it out, which costs detail and tone. This loader puts it back.
+- **VAE Loader**: the FLUX.2 VAE with Ideogram 4.6's own latent statistics (256 numbers, shipped in this repo). With FLUX.2's own statistics every picture comes out too dark.
+- **Reference Support**: makes ComfyUI's own *Set Reference Latent* node work with Ideogram 4.6. It reads the reference weights from the model file. `prompt_strength` softens the text when a large final comes out too sharp.
+- **Prompt Rewriter**: Ideogram's own two rewriting steps (Magic Prompt). It frees its memory before the picture starts.
 - **Text Encoder Fix**: ComfyUI 0.47.0 hands over the last layer of the full Qwen3-VL file after its final norm, and Ideogram expects it before. Without the fix the details of the picture change.
 - **VAE Fix (Mac)**: decodes large pictures without tiles, so there are no tone shifts between them.
 
-On a Mac, the 4 MP final differs from Ideogram's own code by 0.3 out of 255 on average, with the same caption and noise (one picture compared).
+On a Mac, with the same caption and noise, the 4 MP final differs from a render by Ideogram's own code by 6.5 out of 255 on average: the same picture, with the small differences int8 rounding brings (one picture compared).
 
 ## Good to know
 - Small secondary text can come out as gibberish. Pick the preview with the cleanest text, because mistakes carry over into the final.

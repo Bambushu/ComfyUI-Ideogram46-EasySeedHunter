@@ -5,6 +5,7 @@ When ComfyUI gains native support: delete this node from the graph, nothing else
 import gc
 import json
 import math
+import os
 import warnings
 
 import torch
@@ -16,12 +17,14 @@ import comfy.model_management
 import comfy.sd
 import comfy.utils
 import folder_paths
+import nodes
 from comfy.ldm.ideogram4.model import (IMAGE_POSITION_OFFSET, LLM_TOKEN_INDICATOR, OUTPUT_IMAGE_INDICATOR,
                                        _split_half_rope_matrix)
 from comfy.ldm.modules.diffusionmodules.model import AttnBlock
 from comfy.patcher_extension import WrappersMP
 from comfy.text_encoders.llama import precompute_freqs_cis
 from comfy_extras.nodes_textgen import _generate_text
+from comfy_kitchen.tensor.int8 import TensorWiseINT8Layout
 
 
 LARGE = 20000                                                       # tokens; a 4 MP final has about 17500
@@ -108,20 +111,61 @@ def patch(model, extra, prompt_strength=1.0):
     return model
 
 
+REF_KEYS = ("ref_latent_proj.weight", "ref_latent_proj.bias", "reference_latent_indicator.weight")
+
+
+def model_file(model):
+    """The file the model came from: ComfyUI keeps it to reload the model, and the reference weights are in there (it skips them)."""
+    init = getattr(model, "cached_patcher_init", None)
+    path = init[1][0] if init and init[1] and isinstance(init[1][0], str) else None
+    if path is None:
+        raise ValueError("Ideogram 4.6: load the model with Ideogram 4.6 Model Loader")
+    return path
+
+
+def read_ref_weights(path):
+    with safe_open(path, "pt") as f:
+        if not set(REF_KEYS) <= set(f.keys()):
+            raise ValueError(f"Ideogram 4.6: {path} has no reference weights, is it ideogram_4.6_int8_convrot or ideogram_4.6_bf16?")
+        return {k: f.get_tensor(k) for k in REF_KEYS}
+
+
+class Ideogram46ModelLoader:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"unet_name": (folder_paths.get_filename_list("diffusion_models"),)}}
+
+    RETURN_TYPES = ("MODEL",)
+    FUNCTION = "load"
+    CATEGORY = "advanced/loaders"
+    DESCRIPTION = ("Load Diffusion Model for Ideogram 4.6. Ideogram adds a fixed offset to every picture token; ComfyUI 0.47 drops it, which costs "
+                   "detail and tone. This loader puts it back.")
+
+    def load(self, unet_name):
+        model = comfy.sd.load_diffusion_model(folder_paths.get_full_path_or_raise("diffusion_models", unet_name))
+        if hasattr(model.model.diffusion_model, "reference_latent_indicator"):
+            return (model,)                                         # ComfyUI reads the offset itself: nothing to add
+        offset = read_ref_weights(model_file(model))["reference_latent_indicator.weight"][0]
+        model.add_patches({"diffusion_model.embed_image_indicator.weight": ("diff", (offset.expand(2, -1).clone(),))}, 1.0)
+        return (model,)
+
+
 class Ideogram46Reference:
     @classmethod
     def INPUT_TYPES(cls):
-        return {"required": {"model": ("MODEL",), "reference_weights": (folder_paths.get_filename_list("model_patches"),),
+        return {"required": {"model": ("MODEL",),
                              "prompt_strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 2.0, "step": 0.05, "tooltip": "How hard the text pushes when a reference image is used. 1 = the model as released. Lower it if a large final comes out rough or over-sharpened. No effect without a reference."})}}
 
     RETURN_TYPES = ("MODEL",)
     FUNCTION = "apply"
     CATEGORY = "model/patch"
-    DESCRIPTION = "Makes Ideogram 4.6 listen to Set Reference Latent."
+    DESCRIPTION = "Makes Ideogram 4.6 listen to Set Reference Latent. Reads the reference weights from the model file."
 
-    def apply(self, model, reference_weights, prompt_strength=1.0):
-        sd = comfy.utils.load_torch_file(folder_paths.get_full_path_or_raise("model_patches", reference_weights), safe_load=True)
-        return (patch(model, sd, prompt_strength),)
+    def apply(self, model, prompt_strength=1.0):
+        w = read_ref_weights(model_file(model))
+        r = w["reference_latent_indicator.weight"].float()
+        extra = {"ref_latent_proj.weight": w["ref_latent_proj.weight"], "ref_latent_proj.bias": w["ref_latent_proj.bias"], "ref_indicator_delta": r[1] - r[0]}
+        return (patch(model, extra, prompt_strength),)
 
 
 def raw_last_layer(clip):
@@ -221,26 +265,75 @@ class Ideogram46VAE:
         return (vae,)
 
 
+STATS = os.path.join(os.path.dirname(__file__), "ideogram46_latent_stats.safetensors")
+
+
+class Ideogram46VAELoader:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"vae_name": (folder_paths.get_filename_list("vae"),)}}
+
+    RETURN_TYPES = ("VAE",)
+    FUNCTION = "load"
+    CATEGORY = "advanced/loaders"
+    DESCRIPTION = ("Load VAE for Ideogram 4.6: the FLUX.2 VAE with Ideogram's own latent statistics (256 numbers, shipped with this node). "
+                   "With FLUX.2's own statistics every picture comes out too dark.")
+
+    def load(self, vae_name):
+        vae = nodes.VAELoader().load_vae(vae_name)[0]
+        ideogram_stats(vae.patcher)
+        init = vae.patcher.cached_patcher_init                      # ComfyUI may rebuild the VAE from its file (multi-GPU): keep the stats then too
+        if init:
+            vae.patcher.cached_patcher_init = (load_vae_patcher, *init[1:])
+        return (vae,)
+
+
+def ideogram_stats(patcher):
+    bn = getattr(patcher.model, "bn", None)
+    if bn is None:
+        raise ValueError("Ideogram 4.6: this is not the FLUX.2 VAE (flux2-vae.safetensors)")
+    stats = comfy.utils.load_torch_file(STATS, safe_load=True)
+    bn.running_mean, bn.running_var = stats["running_mean"], stats["running_var"]   # new tensors: the loaded ones can be the file itself, read only
+    return patcher
+
+
+def load_vae_patcher(*args, **kwargs):
+    return ideogram_stats(comfy.sd.load_vae_patcher(*args, **kwargs))
+
+
 TE_NAMES = {"model.language_model.": "model.", "model.visual.": "visual.", "lm_head.": "model.lm_head."}    # file -> ComfyUI
-LORA_PREFIX = "text_encoders.qwen3vl_8b.transformer."
+LORA_PREFIXES = ("text_encoders.transformer.", "text_encoders.qwen3vl_8b.transformer.")   # Ideogram's Magic Prompt LoRA, older copies of it
 
 
 def te_name(k):
     return next((new + k[len(old):] for old, new in TE_NAMES.items() if k.startswith(old)), k)
 
 
+def unpack(te, names, k, device):
+    """One weight as plain numbers: int8_convrot (rotated int8 + one scale per row) or fp8 times its scale."""
+    t, base = te.get_tensor(k).to(device), k.removesuffix("weight")
+    if not (k.endswith(".weight") and base + "weight_scale" in names):
+        return t
+    scale = te.get_tensor(base + "weight_scale").to(device)
+    quant = json.loads(bytes(te.get_tensor(base + "comfy_quant").tolist())) if base + "comfy_quant" in names else {}
+    if quant.get("format") == "int8_tensorwise":
+        params = TensorWiseINT8Layout.Params(scale=scale, orig_dtype=torch.bfloat16, orig_shape=tuple(t.shape), is_weight=True,
+                                             convrot=quant.get("convrot", False), convrot_groupsize=quant.get("convrot_groupsize", 256))
+        return TensorWiseINT8Layout.dequantize(t, params).float()
+    return t.float() * scale.float()
+
+
 def merged_weights(te_path, lora_path, device):
-    """(file name, weight) one at a time: fp8 unpacked, rewriter added, bf16. Unpacking once here is what makes text generation fast on a Mac."""
+    """(file name, weight) one at a time: unpacked, rewriter added, bf16. Unpacking once here is what makes text generation fast on a Mac."""
     with safe_open(te_path, "pt") as te, safe_open(lora_path, "pt") as lora:
         names, lnames, used = set(te.keys()), set(lora.keys()), 0
+        prefix = next((p for p in LORA_PREFIXES if any(n.startswith(p) for n in lnames)), LORA_PREFIXES[0])
         for k in sorted(names):
             if k.endswith((".weight_scale", ".comfy_quant")):
                 continue
-            t, base = te.get_tensor(k), k.removesuffix("weight")
-            a = f"{LORA_PREFIX}{te_name(base)}lora_A.weight"
-            scale, has_lora = base + "weight_scale", k.endswith(".weight") and a in lnames
-            if k.endswith(".weight") and scale in names:
-                t = t.float().to(device) * te.get_tensor(scale).float().to(device)
+            t, base = unpack(te, names, k, device), k.removesuffix("weight")
+            a = f"{prefix}{te_name(base)}lora_A.weight"
+            has_lora = k.endswith(".weight") and a in lnames
             if has_lora:
                 down = lora.get_tensor(a).float().to(device)
                 up = lora.get_tensor(a.replace("lora_A", "lora_B")).float().to(device)
@@ -272,8 +365,6 @@ def load_rewriter(te_path, lora_path, device):
     return clip
 
 
-MERGED = "already in the text encoder file"                          # NVIDIA: int8 file with the rewriter merged in, loaded by ComfyUI itself
-
 ASPECTS = ((2, 3), (3, 2), (3, 4), (4, 3), (9, 16), (16, 9), (21, 9), (1, 1))
 
 
@@ -291,7 +382,7 @@ class Ideogram46Rewriter:
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {
-            "text_encoder": (folder_paths.get_filename_list("text_encoders"),), "rewriter": ([MERGED] + folder_paths.get_filename_list("loras"),),
+            "text_encoder": (folder_paths.get_filename_list("text_encoders"),), "rewriter": (folder_paths.get_filename_list("loras"),),
             "prompt": ("STRING", {"forceInput": True}), "brief_instructions": ("STRING", {"forceInput": True}),
             "caption_instructions": ("STRING", {"forceInput": True}), "width": ("INT", {"forceInput": True}), "height": ("INT", {"forceInput": True}),
             "seed": ("INT", {"default": 42, "min": 0, "max": 2 ** 64 - 1})}, "hidden": {"node_id": "UNIQUE_ID"}}
@@ -300,18 +391,21 @@ class Ideogram46Rewriter:
     RETURN_NAMES = ("caption",)
     FUNCTION = "rewrite"
     CATEGORY = "text"
-    DESCRIPTION = ("Ideogram's own two rewriting steps: prompt -> brief -> caption. Holds about 17 GB while it writes (about 10 GB with a merged "
-                   "int8 file) and gives it back before the picture starts. Runs again only when the prompt, shape or seed changes.")
+    DESCRIPTION = ("Ideogram's own two rewriting steps (Magic Prompt): prompt -> brief -> caption. On a Mac it unpacks the text encoder once and holds about "
+                   "17 GB while it writes; on NVIDIA it adds the LoRA the normal ComfyUI way. Either way it gives the memory back before the picture starts. "
+                   "Runs again only when the prompt, shape or seed changes.")
 
     def rewrite(self, text_encoder, rewriter, prompt, brief_instructions, caption_instructions, width, height, seed, node_id=None):
         mm = comfy.model_management
         a, b = min(ASPECTS, key=lambda r: abs(math.log(width / height * r[1] / r[0])))
         mm.unload_all_models()
-        te_path = folder_paths.get_full_path_or_raise("text_encoders", text_encoder)
-        if rewriter == MERGED:
+        te_path, lora_path, device = (folder_paths.get_full_path_or_raise("text_encoders", text_encoder),
+                                      folder_paths.get_full_path_or_raise("loras", rewriter), mm.get_torch_device())
+        if device.type == "mps":
+            clip = load_rewriter(te_path, lora_path, device)
+        else:                                                       # NVIDIA: the int8 file stays int8, the LoRA goes on top
             clip = comfy.sd.load_clip([te_path], clip_type=comfy.sd.CLIPType.IDEOGRAM4)
-        else:
-            clip = load_rewriter(te_path, folder_paths.get_full_path_or_raise("loras", rewriter), mm.get_torch_device())
+            clip = comfy.sd.load_lora_for_models(None, clip, comfy.utils.load_torch_file(lora_path, safe_load=True), 0, 1.0)[1]
 
         def write(instructions, text):
             tokens = clip.tokenize(f"Aspect ratio: {a}:{b}\nPrompt: {text}", skip_template=False, min_length=1, thinking=False, system_prompt=instructions)
@@ -332,7 +426,7 @@ class Ideogram46Rewriter:
         return (clean_caption(caption),)
 
 
-NODE_CLASS_MAPPINGS = {"Ideogram46Reference": Ideogram46Reference, "Ideogram46TextEncoder": Ideogram46TextEncoder, "Ideogram46VAE": Ideogram46VAE,
+NODE_CLASS_MAPPINGS = {"Ideogram46ModelLoader": Ideogram46ModelLoader, "Ideogram46VAELoader": Ideogram46VAELoader, "Ideogram46Reference": Ideogram46Reference, "Ideogram46TextEncoder": Ideogram46TextEncoder, "Ideogram46VAE": Ideogram46VAE,
                        "Ideogram46Rewriter": Ideogram46Rewriter}
-NODE_DISPLAY_NAME_MAPPINGS = {"Ideogram46Reference": "Ideogram 4.6 Reference Support", "Ideogram46TextEncoder": "Ideogram 4.6 Text Encoder Fix",
+NODE_DISPLAY_NAME_MAPPINGS = {"Ideogram46ModelLoader": "Ideogram 4.6 Model Loader", "Ideogram46VAELoader": "Ideogram 4.6 VAE Loader", "Ideogram46Reference": "Ideogram 4.6 Reference Support", "Ideogram46TextEncoder": "Ideogram 4.6 Text Encoder Fix",
                               "Ideogram46VAE": "Ideogram 4.6 VAE Fix (Mac)", "Ideogram46Rewriter": "Ideogram 4.6 Prompt Rewriter"}
