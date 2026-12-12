@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-ideogram46-easyseedhunter"
 description = "Ideogram 4.6 in ComfyUI: reference images, the prompt rewriter, and an Easy Seed Hunter workflow for Mac and 12 GB NVIDIA cards."
-version = "1.0.1"
+version = "1.1.0"
 license = { file = "LICENSE" }
 
 [project.urls]

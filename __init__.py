@@ -10,6 +10,8 @@ import warnings
 
 import torch
 import torch.nn.functional as F
+import numpy as np
+from scipy.ndimage import distance_transform_edt, gaussian_filter
 from safetensors import safe_open
 
 import comfy.conds
@@ -18,6 +20,7 @@ import comfy.model_management
 import comfy.sd
 import comfy.utils
 import folder_paths
+import node_helpers
 import nodes
 from comfy.ldm.ideogram4.model import IMAGE_POSITION_OFFSET, _split_half_rope_matrix
 from comfy.ldm.modules.diffusionmodules.model import AttnBlock
@@ -197,6 +200,110 @@ class Ideogram46Reference:
         r = w["reference_latent_indicator.weight"].float()
         extra = {"ref_latent_proj.weight": w["ref_latent_proj.weight"], "ref_latent_proj.bias": w["ref_latent_proj.bias"], "ref_indicator_delta": r[1] - r[0]}
         return (patch(model, extra, prompt_strength),)
+
+
+def ref_size(w, h, max_px):
+    """A reference's own size, made smaller only to fit max_px, both sides down to a multiple of 32 (as Ideogram's pipeline does)."""
+    s = min(1.0, math.sqrt(max_px / (w * h)))
+    return max(256, int(w * s) // 32 * 32), max(256, int(h * s) // 32 * 32)
+
+
+def resize(image, w, h):
+    if image.shape[2] == h and image.shape[1] == w:
+        return image
+    return comfy.utils.common_upscale(image[..., :3].movedim(-1, 1), w, h, "lanczos", "disabled").movedim(1, -1).clamp(0, 1)
+
+
+class Ideogram46EditImages:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"conditioning": ("CONDITIONING",), "vae": ("VAE",), "image_1": ("IMAGE",),
+                             "megapixels": ("FLOAT", {"default": 2.0, "min": 0.25, "max": 16.0, "step": 0.25, "tooltip": "Size of the result, in the shape of image 1. Never bigger than image 1 itself."}),
+                             "reference_megapixels": ("FLOAT", {"default": 2.0, "min": 0.25, "max": 16.0, "step": 0.25, "tooltip": "Each reference keeps its own size up to this. The model takes about 20 MP of references in total."}),
+                             "result_size": (["shape of image 1", "Size box"], {"tooltip": "shape of image 1: for edits. Size box: a new picture in the aspect ratio and megapixels set in the Size box, for references used to make something new."})},
+                "optional": {"image_2": ("IMAGE",), "image_3": ("IMAGE",), "width": ("INT", {"forceInput": True}), "height": ("INT", {"forceInput": True})}}
+
+    RETURN_TYPES = ("CONDITIONING", "INT", "INT", "IMAGE")
+    RETURN_NAMES = ("conditioning", "width", "height", "image_1")
+    FUNCTION = "apply"
+    CATEGORY = "conditioning"
+    DESCRIPTION = ("Up to three reference images for an Ideogram 4.6 edit: \"image 1\", \"image 2\", \"image 3\" in the instruction. "
+                   "Each is sized for the model and added as a reference; width and height give the result the shape of image 1.")
+
+    def apply(self, conditioning, vae, image_1, megapixels, reference_megapixels, result_size="shape of image 1", image_2=None, image_3=None, width=None, height=None):
+        images = [i for i in (image_1, image_2, image_3) if i is not None]
+        sizes = [ref_size(i.shape[2], i.shape[1], reference_megapixels * 2 ** 20) for i in images]
+        tokens = sum(w * h // 1024 for w, h in sizes)
+        if tokens > 20480:                                          # Ideogram's limit for all references together
+            sizes = [ref_size(w, h, w * h * 20480 / tokens) for w, h in sizes]
+        for image, (w, h) in zip(images, sizes):
+            latent = vae.encode(resize(image, w, h)[..., :3])
+            conditioning = node_helpers.conditioning_set_values(conditioning, {"reference_latents": [latent]}, append=True)
+        if result_size == "Size box":
+            if width is None or height is None:
+                raise ValueError("Ideogram 4.6: result_size is Size box, but no width and height are connected")
+            return (conditioning, width, height, image_1)
+        w, h = image_1.shape[2], image_1.shape[1]
+        s = min(1.0, math.sqrt(megapixels * 2 ** 20 / (w * h)))
+        return (conditioning, max(256, round(w * s / 32) * 32), max(256, round(h * s / 32) * 32), image_1)
+
+
+def to_lab(rgb):
+    """sRGB 0-255 -> CIE Lab (D65), as OpenCV does it."""
+    c = rgb / 255.0
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    xyz = c @ np.array([[0.412453, 0.357580, 0.180423], [0.212671, 0.715160, 0.072169], [0.019334, 0.119193, 0.950227]]).T
+    xyz /= np.array([0.950456, 1.0, 1.088754])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def from_lab(lab):
+    fy = (lab[..., 0] + 16) / 116
+    f = np.stack([fy + lab[..., 1] / 500, fy, fy - lab[..., 2] / 200], -1)
+    xyz = np.where(f > 0.206893, f ** 3, (f - 16 / 116) / 7.787) * np.array([0.950456, 1.0, 1.088754])
+    c = xyz @ np.linalg.inv(np.array([[0.412453, 0.357580, 0.180423], [0.212671, 0.715160, 0.072169], [0.019334, 0.119193, 0.950227]])).T
+    c = np.clip(c, 0, 1)
+    return np.where(c > 0.0031308, 1.055 * c ** (1 / 2.4) - 0.055, c * 12.92) * 255
+
+
+def snapback(out, ref, change=15.0, blur=8.0, feather=60.0):
+    """Ideogram's diff_snapback: the pixels the edit did not change come back from the original, with a soft edge and matched shade."""
+    d = gaussian_filter(np.abs(out - ref).mean(-1), blur)
+    core = d >= change
+    if not core.any():
+        return ref
+    dist = distance_transform_edt(~core)
+    a = np.clip(1.0 - dist / feather, 0.0, 1.0)
+    a = a * a * (3 - 2 * a)
+    ring = (dist <= feather) & ~core
+    if ring.sum() > 50:
+        lo, lr = to_lab(out), to_lab(ref)
+        lo += lr[ring].mean(0) - lo[ring].mean(0)
+        out = from_lab(lo)
+    a = a[..., None]
+    return ref * (1 - a) + out * a
+
+
+class Ideogram46KeepUnchanged:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"edited": ("IMAGE",), "original": ("IMAGE",),
+                             "keep_unchanged": ("BOOLEAN", {"default": True, "tooltip": "On: what the edit did not change is copied back from the original, so it stays exactly the same. Off: the model's own pixels everywhere."}),
+                             "change_threshold": ("FLOAT", {"default": 15.0, "min": 1.0, "max": 100.0, "step": 1.0, "tooltip": "How different a spot must be (0-255) to count as edited. Lower keeps more of the edit."})}}
+
+    RETURN_TYPES = ("IMAGE",)
+    FUNCTION = "apply"
+    CATEGORY = "image"
+    DESCRIPTION = "Ideogram's snapback: puts the untouched parts of the original back after an edit, with a soft edge and the shade matched."
+
+    def apply(self, edited, original, keep_unchanged, change_threshold):
+        h, w = edited.shape[1], edited.shape[2]
+        if not keep_unchanged or abs(math.log(w / h * original.shape[1] / original.shape[2])) > 0.02:
+            return (edited,)                                        # another shape than the original: a new picture, nothing to keep
+        ref = resize(original[:1], w, h)[0].float().cpu().numpy() * 255
+        outs = [snapback(e.float().cpu().numpy() * 255, ref, change_threshold) for e in edited[..., :3]]
+        return (torch.from_numpy(np.stack(outs).clip(0, 255).astype(np.float32) / 255),)
 
 
 def raw_last_layer(clip):
@@ -460,6 +567,7 @@ class Ideogram46Rewriter:
 
 
 NODE_CLASS_MAPPINGS = {"Ideogram46ModelLoader": Ideogram46ModelLoader, "Ideogram46VAELoader": Ideogram46VAELoader, "Ideogram46Reference": Ideogram46Reference, "Ideogram46TextEncoder": Ideogram46TextEncoder, "Ideogram46VAE": Ideogram46VAE,
-                       "Ideogram46Rewriter": Ideogram46Rewriter}
+                       "Ideogram46Rewriter": Ideogram46Rewriter, "Ideogram46EditImages": Ideogram46EditImages, "Ideogram46KeepUnchanged": Ideogram46KeepUnchanged}
 NODE_DISPLAY_NAME_MAPPINGS = {"Ideogram46ModelLoader": "Ideogram 4.6 Model Loader", "Ideogram46VAELoader": "Ideogram 4.6 VAE Loader", "Ideogram46Reference": "Ideogram 4.6 Reference Support", "Ideogram46TextEncoder": "Ideogram 4.6 Text Encoder Fix",
-                              "Ideogram46VAE": "Ideogram 4.6 VAE Fix (Mac)", "Ideogram46Rewriter": "Ideogram 4.6 Prompt Rewriter"}
+                              "Ideogram46VAE": "Ideogram 4.6 VAE Fix (Mac)", "Ideogram46Rewriter": "Ideogram 4.6 Prompt Rewriter",
+                              "Ideogram46EditImages": "Ideogram 4.6 Edit Images", "Ideogram46KeepUnchanged": "Ideogram 4.6 Keep Unchanged Pixels"}

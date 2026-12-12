@@ -1,21 +1,21 @@
 {
  "revision": 0,
- "last_node_id": 105,
- "last_link_id": 201,
+ "last_node_id": 126,
+ "last_link_id": 252,
  "nodes": [
   {
    "id": 9,
    "type": "SaveImage",
    "pos": [
     920,
-    306
+    556
    ],
    "size": [
     500,
-    654
+    404
    ],
    "flags": {},
-   "order": 12,
+   "order": 17,
    "mode": 0,
    "properties": {
     "Node name for S&R": "SaveImage"
@@ -25,7 +25,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 189
+     "link": 224
     },
     {
      "localized_name": "filename_prefix",
@@ -116,9 +116,10 @@
      "name": "width",
      "type": "INT",
      "links": [
-      176,
-      182,
-      196
+      211,
+      217,
+      231,
+      242
      ]
     },
     {
@@ -126,9 +127,10 @@
      "name": "height",
      "type": "INT",
      "links": [
-      177,
-      183,
-      197
+      212,
+      218,
+      232,
+      243
      ]
     }
    ],
@@ -204,15 +206,15 @@
    "id": 37,
    "type": "PreviewAny",
    "pos": [
-    1080,
-    1090
+    920,
+    306
    ],
    "size": [
-    880,
-    300
+    500,
+    200
    ],
    "flags": {},
-   "order": 10,
+   "order": 14,
    "mode": 0,
    "properties": {
     "Node name for S&R": "PreviewAny"
@@ -222,7 +224,7 @@
      "localized_name": "source",
      "name": "source",
      "type": "*",
-     "link": 178
+     "link": 213
     }
    ],
    "outputs": [
@@ -271,7 +273,7 @@
      "name": "STRING",
      "type": "STRING",
      "links": [
-      175
+      210
      ]
     }
    ],
@@ -319,8 +321,9 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      186,
-      198
+      221,
+      233,
+      245
      ]
     }
    ],
@@ -346,7 +349,7 @@
     656
    ],
    "flags": {},
-   "order": 5,
+   "order": 19,
    "mode": 2,
    "properties": {},
    "inputs": [
@@ -354,7 +357,7 @@
      "localized_name": "images",
      "name": "images",
      "type": "IMAGE",
-     "link": 199
+     "link": 234
     },
     {
      "localized_name": "filename_prefix",
@@ -394,24 +397,280 @@
     480
    ],
    "flags": {},
-   "order": 6,
+   "order": 5,
    "mode": 0,
    "properties": {},
    "inputs": [],
    "outputs": [],
    "title": "Start here",
    "widgets_values": [
-    "## Ideogram 4.6 Easy Seed Hunter\nHunt small, finish big: 4 quick previews, then your favourite at full size.\n\n### Find a picture you like\n1. Write your **prompt**. Put text that must be readable in \"double quotes\".\n2. Pick the **aspect ratio** and the **megapixels** of the final. Do this first: another size gives another picture.\n3. Set the number next to **Run** to **4** and press **Run**. You get 4 different small pictures.\n\n### Make it big\n4. Look up the seed of your favourite: it is in the file name, `hunt_s<seed>`. Type it into **seed** and set *control after generate* to **fixed**.\n5. Click the title **3 · FINAL** and press **Ctrl+M**. The purple boxes light up.\n6. Set the number next to **Run** to **1** and press **Run**. You get the same picture at full size.\n\n### Next hunt\nClick **3 · FINAL**, press **Ctrl+M** again, and set the seed back to **increment**."
+    "## Ideogram 4.6 Easy Seed Hunter\nHunt small, finish big: 4 quick previews, then your favourite at full size.\n\n### Find a picture you like\n1. Write your **prompt**. Put text that must be readable in \"double quotes\".\n2. Pick the **aspect ratio** and the **megapixels** of the final. Do this first: another size gives another picture.\n3. Set the number next to **Run** to **4** and press **Run**. You get 4 different small pictures.\n\n### Make it big\n4. Look up the seed of your favourite: it is in the file name, `hunt_s<seed>`. Type it into **seed** and set *control after generate* to **fixed**.\n5. Click the title **3 · FINAL** and press **Ctrl+M**. The purple boxes light up.\n6. Set the number next to **Run** to **1** and press **Run**. You get the same picture at full size.\n\n### Next hunt\nClick **3 · FINAL**, press **Ctrl+M** again, and set the seed back to **increment**.\n\n### Edit a picture, or use references\nSee **4 · EDIT** on the right."
    ],
    "widgets_values_named": {
-    "text": "## Ideogram 4.6 Easy Seed Hunter\nHunt small, finish big: 4 quick previews, then your favourite at full size.\n\n### Find a picture you like\n1. Write your **prompt**. Put text that must be readable in \"double quotes\".\n2. Pick the **aspect ratio** and the **megapixels** of the final. Do this first: another size gives another picture.\n3. Set the number next to **Run** to **4** and press **Run**. You get 4 different small pictures.\n\n### Make it big\n4. Look up the seed of your favourite: it is in the file name, `hunt_s<seed>`. Type it into **seed** and set *control after generate* to **fixed**.\n5. Click the title **3 · FINAL** and press **Ctrl+M**. The purple boxes light up.\n6. Set the number next to **Run** to **1** and press **Run**. You get the same picture at full size.\n\n### Next hunt\nClick **3 · FINAL**, press **Ctrl+M** again, and set the seed back to **increment**."
+    "text": "## Ideogram 4.6 Easy Seed Hunter\nHunt small, finish big: 4 quick previews, then your favourite at full size.\n\n### Find a picture you like\n1. Write your **prompt**. Put text that must be readable in \"double quotes\".\n2. Pick the **aspect ratio** and the **megapixels** of the final. Do this first: another size gives another picture.\n3. Set the number next to **Run** to **4** and press **Run**. You get 4 different small pictures.\n\n### Make it big\n4. Look up the seed of your favourite: it is in the file name, `hunt_s<seed>`. Type it into **seed** and set *control after generate* to **fixed**.\n5. Click the title **3 · FINAL** and press **Ctrl+M**. The purple boxes light up.\n6. Set the number next to **Run** to **1** and press **Run**. You get the same picture at full size.\n\n### Next hunt\nClick **3 · FINAL**, press **Ctrl+M** again, and set the seed back to **increment**.\n\n### Edit a picture, or use references\nSee **4 · EDIT** on the right."
    },
    "color": "#432",
    "bgcolor": "#653"
   },
   {
    "id": 102,
-   "type": "56665b53-45ca-48a6-acbc-9322cb7579a3",
+   "type": "PrimitiveStringMultiline",
+   "pos": [
+    2040,
+    420
+   ],
+   "size": [
+    430,
+    170
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline"
+   },
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "STRING",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "STRING",
+     "name": "STRING",
+     "type": "STRING",
+     "links": [
+      237
+     ]
+    }
+   ],
+   "title": "Edit instruction",
+   "widgets_values": [
+    "Edit image 1. Make the sky an orange sunset. Keep everything else exactly as it is: the same people, faces, poses, clothes, objects and framing."
+   ],
+   "widgets_values_named": {
+    "value": "Edit image 1. Make the sky an orange sunset. Keep everything else exactly as it is: the same people, faces, poses, clothes, objects and framing."
+   }
+  },
+  {
+   "id": 103,
+   "type": "LoadImage",
+   "pos": [
+    2040,
+    640
+   ],
+   "size": [
+    430,
+    320
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      239
+     ]
+    },
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "title": "image 1",
+   "widgets_values": [
+    "example.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "example.png",
+    "upload": "image"
+   }
+  },
+  {
+   "id": 104,
+   "type": "LoadImage",
+   "pos": [
+    2040,
+    1090
+   ],
+   "size": [
+    430,
+    314
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      240
+     ]
+    },
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "title": "image 2",
+   "widgets_values": [
+    "example.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "example.png",
+    "upload": "image"
+   }
+  },
+  {
+   "id": 105,
+   "type": "LoadImage",
+   "pos": [
+    2530,
+    1090
+   ],
+   "size": [
+    430,
+    314
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      241
+     ]
+    },
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "title": "image 3",
+   "widgets_values": [
+    "example.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "example.png",
+    "upload": "image"
+   }
+  },
+  {
+   "id": 120,
+   "type": "SaveImage",
+   "pos": [
+    2530,
+    428
+   ],
+   "size": [
+    500,
+    532
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 2,
+   "properties": {},
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 247
+    },
+    {
+     "localized_name": "filename_prefix",
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "links": null
+    }
+   ],
+   "title": "Edit picture",
+   "widgets_values": [
+    "ideogram46/edit_s%seed.value%"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "ideogram46/edit_s%seed.value%"
+   }
+  },
+  {
+   "id": 121,
+   "type": "86405f4c-ba3f-407a-b3ed-b7483d6a6c3f",
    "pos": [
     0,
     1090
@@ -421,7 +680,7 @@
     146
    ],
    "flags": {},
-   "order": 7,
+   "order": 10,
    "mode": 0,
    "properties": {
     "previewExposures": []
@@ -458,8 +717,9 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      187,
-      195
+      222,
+      230,
+      244
      ]
     },
     {
@@ -467,8 +727,9 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      188,
-      194
+      223,
+      229,
+      246
      ]
     },
     {
@@ -476,8 +737,9 @@
      "name": "CLIP",
      "type": "CLIP",
      "links": [
-      185,
-      192
+      220,
+      227,
+      238
      ]
     }
    ],
@@ -494,8 +756,8 @@
    }
   },
   {
-   "id": 103,
-   "type": "5c521be9-1677-4391-8742-d9c8056d45b5",
+   "id": 122,
+   "type": "6decd38d-a7b7-46f8-9023-1772cd5de0c6",
    "pos": [
     450,
     440
@@ -505,7 +767,7 @@
     122
    ],
    "flags": {},
-   "order": 9,
+   "order": 12,
    "mode": 0,
    "properties": {
     "previewExposures": []
@@ -515,19 +777,19 @@
      "localized_name": "prompt",
      "name": "prompt",
      "type": "STRING",
-     "link": 175
+     "link": 210
     },
     {
      "localized_name": "width",
      "name": "width",
      "type": "INT",
-     "link": 176
+     "link": 211
     },
     {
      "localized_name": "height",
      "name": "height",
      "type": "INT",
-     "link": 177
+     "link": 212
     },
     {
      "name": "rewrite my prompt",
@@ -553,8 +815,8 @@
      "name": "output",
      "type": "STRING",
      "links": [
-      178,
-      184
+      213,
+      219
      ]
     }
    ],
@@ -569,8 +831,8 @@
    }
   },
   {
-   "id": 104,
-   "type": "2dcf42ab-a923-4435-8b26-adb7aa321be1",
+   "id": 123,
+   "type": "1d74a971-0c94-4d02-b578-8ab78cade50d",
    "pos": [
     920,
     40
@@ -580,7 +842,7 @@
     216
    ],
    "flags": {},
-   "order": 11,
+   "order": 15,
    "mode": 0,
    "properties": {
     "previewExposures": []
@@ -591,32 +853,32 @@
      "localized_name": "a",
      "name": "values.a",
      "type": "FLOAT,INT,BOOLEAN",
-     "link": 182
+     "link": 217
     },
     {
      "label": "height",
      "localized_name": "a_1",
      "name": "values.a_1",
      "type": "FLOAT,INT,BOOLEAN",
-     "link": 183
+     "link": 218
     },
     {
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 185
+     "link": 220
     },
     {
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 187
+     "link": 222
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 188
+     "link": 223
     },
     {
      "label": "prompt",
@@ -626,7 +888,7 @@
      "widget": {
       "name": "text"
      },
-     "link": 184
+     "link": 219
     },
     {
      "label": "seed",
@@ -636,7 +898,7 @@
      "widget": {
       "name": "noise_seed"
      },
-     "link": 186
+     "link": 221
     },
     {
      "name": "steps",
@@ -654,8 +916,8 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      189,
-      193
+      224,
+      228
      ]
     }
    ],
@@ -672,8 +934,8 @@
    }
   },
   {
-   "id": 105,
-   "type": "cb1cfd3c-8150-48a9-a31d-8c4f78023c1e",
+   "id": 124,
+   "type": "d6b4a1c7-8a58-496f-99fb-7914cbf84445",
    "pos": [
     1460,
     40
@@ -683,7 +945,7 @@
     214
    ],
    "flags": {},
-   "order": 8,
+   "order": 18,
    "mode": 2,
    "properties": {
     "previewExposures": []
@@ -693,26 +955,26 @@
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 192
+     "link": 227
     },
     {
      "label": "hunt picture",
      "localized_name": "pixels",
      "name": "pixels",
      "type": "IMAGE",
-     "link": 193
+     "link": 228
     },
     {
      "localized_name": "vae",
      "name": "vae",
      "type": "VAE",
-     "link": 194
+     "link": 229
     },
     {
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 195
+     "link": 230
     },
     {
      "label": "width",
@@ -722,7 +984,7 @@
      "widget": {
       "name": "values.a"
      },
-     "link": 196
+     "link": 231
     },
     {
      "label": "height",
@@ -733,7 +995,7 @@
      "widget": {
       "name": "values.b"
      },
-     "link": 197
+     "link": 232
     },
     {
      "label": "seed",
@@ -743,7 +1005,7 @@
      "widget": {
       "name": "noise_seed"
      },
-     "link": 198
+     "link": 233
     },
     {
      "name": "steps",
@@ -769,7 +1031,7 @@
      "name": "IMAGE",
      "type": "IMAGE",
      "links": [
-      199
+      234
      ]
     }
    ],
@@ -788,167 +1050,445 @@
     "steps": 12,
     "prompt_strength": 1
    }
+  },
+  {
+   "id": 125,
+   "type": "16c020ca-38e5-42cc-bcfc-b0d51fc0f8bd",
+   "pos": [
+    2530,
+    40
+   ],
+   "size": [
+    500,
+    338
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 2,
+   "properties": {
+    "previewExposures": []
+   },
+   "inputs": [
+    {
+     "label": "instruction",
+     "localized_name": "a",
+     "name": "values.a",
+     "shape": 7,
+     "type": "*",
+     "link": 237
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 238
+    },
+    {
+     "label": "image 1",
+     "localized_name": "image_1",
+     "name": "image_1",
+     "type": "IMAGE",
+     "link": 239
+    },
+    {
+     "label": "image 2",
+     "localized_name": "image_2",
+     "name": "image_2",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 240
+    },
+    {
+     "label": "image 3",
+     "localized_name": "image_3",
+     "name": "image_3",
+     "shape": 7,
+     "type": "IMAGE",
+     "link": 241
+    },
+    {
+     "label": "Size box width",
+     "localized_name": "width",
+     "name": "width",
+     "shape": 7,
+     "type": "INT",
+     "link": 242
+    },
+    {
+     "label": "Size box height",
+     "localized_name": "height",
+     "name": "height",
+     "shape": 7,
+     "type": "INT",
+     "link": 243
+    },
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 244
+    },
+    {
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
+     "link": 246
+    },
+    {
+     "label": "seed",
+     "localized_name": "noise_seed",
+     "name": "noise_seed",
+     "type": "INT",
+     "widget": {
+      "name": "noise_seed"
+     },
+     "link": 245
+    },
+    {
+     "name": "steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "name": "prompt_strength",
+     "type": "FLOAT",
+     "widget": {
+      "name": "prompt_strength"
+     },
+     "link": null
+    },
+    {
+     "name": "result size",
+     "type": "COMBO",
+     "widget": {
+      "name": "result size"
+     },
+     "link": null
+    },
+    {
+     "name": "megapixels",
+     "type": "FLOAT",
+     "widget": {
+      "name": "megapixels"
+     },
+     "link": null
+    },
+    {
+     "name": "keep unchanged pixels",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "keep unchanged pixels"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "label": "picture",
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      247
+     ]
+    }
+   ],
+   "title": "Edit",
+   "widgets_values": [
+    0,
+    12,
+    1,
+    "shape of image 1",
+    2,
+    true
+   ],
+   "widgets_values_named": {
+    "noise_seed": 0,
+    "steps": 12,
+    "prompt_strength": 1,
+    "result size": "shape of image 1",
+    "megapixels": 2,
+    "keep unchanged pixels": true
+   }
+  },
+  {
+   "id": 126,
+   "type": "MarkdownNote",
+   "pos": [
+    2040,
+    40
+   ],
+   "size": [
+    430,
+    330
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 2,
+   "properties": {},
+   "inputs": [],
+   "outputs": [],
+   "title": "Edit here",
+   "widgets_values": [
+    "## Edit a picture\n1. Click **2 · HUNT** and press **Ctrl+M** (off). Click **4 · EDIT** and press **Ctrl+M** (on).\n2. Load your picture in **image 1**. Write what to change in **Edit instruction**, starting with \"Edit image 1.\" and ending with what stays: \"Keep everything else exactly as it is.\"\n3. Press **Run**. Same seed, other instruction: the rest stays put.\n\n### Up to 3 references\nClick **image 2** or **image 3** below and press **Ctrl+M**. Name them in the text: \"the jacket from image 2\".\nTo make a NEW picture from references (a character sheet, a product), set **result size** to **Size box**: aspect ratio and megapixels then come from box 1.\n\n**keep unchanged pixels** copies everything the edit did not touch back from image 1, as Ideogram's own code does. Edits start rough above about 4 MP; 2 MP is the default."
+   ],
+   "widgets_values_named": {
+    "text": "## Edit a picture\n1. Click **2 · HUNT** and press **Ctrl+M** (off). Click **4 · EDIT** and press **Ctrl+M** (on).\n2. Load your picture in **image 1**. Write what to change in **Edit instruction**, starting with \"Edit image 1.\" and ending with what stays: \"Keep everything else exactly as it is.\"\n3. Press **Run**. Same seed, other instruction: the rest stays put.\n\n### Up to 3 references\nClick **image 2** or **image 3** below and press **Ctrl+M**. Name them in the text: \"the jacket from image 2\".\nTo make a NEW picture from references (a character sheet, a product), set **result size** to **Size box**: aspect ratio and megapixels then come from box 1.\n\n**keep unchanged pixels** copies everything the edit did not touch back from image 1, as Ideogram's own code does. Edits start rough above about 4 MP; 2 MP is the default."
+   },
+   "color": "#432",
+   "bgcolor": "#653"
   }
  ],
  "links": [
   [
-   178,
-   103,
+   213,
+   122,
    0,
    37,
    0,
    "STRING"
   ],
   [
-   175,
+   210,
    43,
    0,
-   103,
+   122,
    0,
    "STRING"
   ],
   [
-   176,
+   211,
    14,
    0,
-   103,
+   122,
    1,
    "INT"
   ],
   [
-   177,
+   212,
    14,
    1,
-   103,
+   122,
    2,
    "INT"
   ],
   [
-   189,
-   104,
+   224,
+   123,
    0,
    9,
    0,
    "IMAGE"
   ],
   [
-   182,
+   217,
    14,
    0,
-   104,
+   123,
    0,
    "INT"
   ],
   [
-   183,
+   218,
    14,
    1,
-   104,
+   123,
    1,
    "INT"
   ],
   [
-   185,
-   102,
+   220,
+   121,
    2,
-   104,
+   123,
    2,
    "CLIP"
   ],
   [
-   187,
-   102,
+   222,
+   121,
    0,
-   104,
+   123,
    3,
    "MODEL"
   ],
   [
-   188,
-   102,
+   223,
+   121,
    1,
-   104,
+   123,
    4,
    "VAE"
   ],
   [
-   184,
-   103,
+   219,
+   122,
    0,
-   104,
+   123,
    5,
    "STRING"
   ],
   [
-   186,
+   221,
    59,
    0,
-   104,
+   123,
    6,
    "INT"
   ],
   [
-   199,
-   105,
+   234,
+   124,
    0,
    68,
    0,
    "IMAGE"
   ],
   [
-   192,
-   102,
+   227,
+   121,
    2,
-   105,
+   124,
    0,
    "CLIP"
   ],
   [
-   193,
-   104,
+   228,
+   123,
    0,
-   105,
+   124,
    1,
    "IMAGE"
   ],
   [
-   194,
-   102,
+   229,
+   121,
    1,
-   105,
+   124,
    2,
    "VAE"
   ],
   [
-   195,
-   102,
+   230,
+   121,
    0,
-   105,
+   124,
    3,
    "MODEL"
   ],
   [
-   196,
+   231,
    14,
    0,
-   105,
+   124,
    4,
    "INT"
   ],
   [
-   197,
+   232,
    14,
    1,
-   105,
+   124,
    5,
    "INT"
   ],
   [
-   198,
+   233,
    59,
    0,
-   105,
+   124,
    6,
+   "INT"
+  ],
+  [
+   247,
+   125,
+   0,
+   120,
+   0,
+   "IMAGE"
+  ],
+  [
+   237,
+   102,
+   0,
+   125,
+   0,
+   "STRING"
+  ],
+  [
+   238,
+   121,
+   2,
+   125,
+   1,
+   "CLIP"
+  ],
+  [
+   239,
+   103,
+   0,
+   125,
+   2,
+   "IMAGE"
+  ],
+  [
+   240,
+   104,
+   0,
+   125,
+   3,
+   "IMAGE"
+  ],
+  [
+   241,
+   105,
+   0,
+   125,
+   4,
+   "IMAGE"
+  ],
+  [
+   242,
+   14,
+   0,
+   125,
+   5,
+   "INT"
+  ],
+  [
+   243,
+   14,
+   1,
+   125,
+   6,
+   "INT"
+  ],
+  [
+   244,
+   121,
+   0,
+   125,
+   7,
+   "MODEL"
+  ],
+  [
+   246,
+   121,
+   1,
+   125,
+   8,
+   "VAE"
+  ],
+  [
+   245,
+   59,
+   0,
+   125,
+   9,
    "INT"
   ]
  ],
@@ -979,7 +1519,7 @@
   },
   {
    "id": 18,
-   "title": "2 · HUNT",
+   "title": "2 · HUNT · Ctrl+M = on / off",
    "bounding": [
     905,
     -45,
@@ -1007,22 +1547,58 @@
    "bounding": [
     -15,
     1005,
-    1990,
+    1080,
     400
    ],
    "color": "#444",
+   "flags": {}
+  },
+  {
+   "id": 21,
+   "title": "4 · EDIT · click here, then Ctrl+M = on / off",
+   "bounding": [
+    2025,
+    -45,
+    1020,
+    1020
+   ],
+   "color": "#8A8",
+   "flags": {}
+  },
+  {
+   "id": 22,
+   "title": "image 2 · Ctrl+M = on / off",
+   "bounding": [
+    2025,
+    1005,
+    460,
+    400
+   ],
+   "color": "#8A8",
+   "flags": {}
+  },
+  {
+   "id": 23,
+   "title": "image 3 · Ctrl+M = on / off",
+   "bounding": [
+    2515,
+    1005,
+    460,
+    400
+   ],
+   "color": "#8A8",
    "flags": {}
   }
  ],
  "definitions": {
   "subgraphs": [
    {
-    "id": "56665b53-45ca-48a6-acbc-9322cb7579a3",
+    "id": "86405f4c-ba3f-407a-b3ed-b7483d6a6c3f",
     "version": 1,
     "state": {
-     "lastGroupId": 20,
-     "lastNodeId": 105,
-     "lastLinkId": 201,
+     "lastGroupId": 23,
+     "lastNodeId": 126,
+     "lastLinkId": 252,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -1048,11 +1624,11 @@
     },
     "inputs": [
      {
-      "id": "3adee209-c8a7-4157-ab32-c1ccf53277c0",
+      "id": "5d31dd1d-00c2-4a19-ba0c-500a1360c455",
       "name": "image model",
       "type": "COMBO",
       "linkIds": [
-       172
+       207
       ],
       "pos": [
        0,
@@ -1060,11 +1636,11 @@
       ]
      },
      {
-      "id": "f54a2a52-1e2d-4a23-9264-557bdd75d636",
+      "id": "f33123e4-aa55-4648-a99c-9eb57d5aa869",
       "name": "text encoder",
       "type": "COMBO",
       "linkIds": [
-       173
+       208
       ],
       "pos": [
        0,
@@ -1072,11 +1648,11 @@
       ]
      },
      {
-      "id": "bfb05965-06f9-40c3-947b-b5292acadf6d",
+      "id": "27f32ec8-de8f-47c5-b1c9-2cf2ee8989de",
       "name": "VAE file",
       "type": "COMBO",
       "linkIds": [
-       174
+       209
       ],
       "pos": [
        0,
@@ -1086,7 +1662,7 @@
     ],
     "outputs": [
      {
-      "id": "cd72ef7f-e453-4a50-91b7-b96cfaaab7a7",
+      "id": "7f7db334-0b27-4783-8b64-f5392b48704c",
       "name": "MODEL",
       "type": "MODEL",
       "linkIds": [
@@ -1099,7 +1675,7 @@
       ]
      },
      {
-      "id": "6c55182e-d94c-4a48-b742-879c559dafa7",
+      "id": "1a473aaa-728b-4092-9cef-5b0b3a978dc9",
       "name": "VAE",
       "type": "VAE",
       "linkIds": [
@@ -1112,7 +1688,7 @@
       ]
      },
      {
-      "id": "1ac43434-2b16-4fe5-be14-8a5ecd7f75b8",
+      "id": "f2c1f94d-60c6-433c-b385-bd1a05739842",
       "name": "CLIP",
       "type": "CLIP",
       "linkIds": [
@@ -1160,7 +1736,7 @@
         "widget": {
          "name": "unet_name"
         },
-        "link": 172
+        "link": 207
        }
       ],
       "outputs": [
@@ -1212,7 +1788,7 @@
         "widget": {
          "name": "clip_name"
         },
-        "link": 173
+        "link": 208
        },
        {
         "localized_name": "type",
@@ -1288,7 +1864,7 @@
         "widget": {
          "name": "vae_name"
         },
-        "link": 174
+        "link": 209
        }
       ],
       "outputs": [
@@ -1381,7 +1957,7 @@
       "type": "CLIP"
      },
      {
-      "id": 172,
+      "id": 207,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 72,
@@ -1389,7 +1965,7 @@
       "type": "COMBO"
      },
      {
-      "id": 173,
+      "id": 208,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 30,
@@ -1397,7 +1973,7 @@
       "type": "COMBO"
      },
      {
-      "id": 174,
+      "id": 209,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 73,
@@ -1416,12 +1992,12 @@
     }
    },
    {
-    "id": "5c521be9-1677-4391-8742-d9c8056d45b5",
+    "id": "6decd38d-a7b7-46f8-9023-1772cd5de0c6",
     "version": 1,
     "state": {
-     "lastGroupId": 20,
-     "lastNodeId": 105,
-     "lastLinkId": 201,
+     "lastGroupId": 23,
+     "lastNodeId": 126,
+     "lastLinkId": 252,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -1447,7 +2023,7 @@
     },
     "inputs": [
      {
-      "id": "0bb2de11-ca0b-41e2-8240-b903556feb19",
+      "id": "d01d448e-9bce-43c2-a19d-4592dba48645",
       "name": "prompt",
       "type": "STRING",
       "linkIds": [
@@ -1461,7 +2037,7 @@
       ]
      },
      {
-      "id": "f427cbca-9d36-4edd-a0d9-abc274f560b3",
+      "id": "f15a9a06-8a78-45b1-ac64-9a9822f14e8a",
       "name": "width",
       "type": "INT",
       "linkIds": [
@@ -1474,7 +2050,7 @@
       ]
      },
      {
-      "id": "b6578ceb-b73c-4dd0-86a6-6b0f81495eea",
+      "id": "9c7ce320-88c2-48f7-9bdd-99110d69d676",
       "name": "height",
       "type": "INT",
       "linkIds": [
@@ -1487,11 +2063,11 @@
       ]
      },
      {
-      "id": "49e8e1ab-1184-4750-b70f-90709b037ec5",
+      "id": "92099154-569b-4ad6-9c52-0ff8528f7787",
       "name": "rewrite my prompt",
       "type": "BOOLEAN",
       "linkIds": [
-       180
+       215
       ],
       "pos": [
        0,
@@ -1499,11 +2075,11 @@
       ]
      },
      {
-      "id": "c1aae788-c165-48fe-95e5-d6dea223b6c3",
+      "id": "5a39096c-ad10-417a-9106-921fc940da5e",
       "name": "wording seed",
       "type": "INT",
       "linkIds": [
-       181
+       216
       ],
       "pos": [
        0,
@@ -1513,7 +2089,7 @@
     ],
     "outputs": [
      {
-      "id": "dcb52e85-d6e7-4893-b102-0580c694e5d3",
+      "id": "99fe8438-b154-46a4-8b08-82aab8d16d22",
       "name": "output",
       "type": "STRING",
       "linkIds": [
@@ -1646,7 +2222,7 @@
         "widget": {
          "name": "value"
         },
-        "link": 181
+        "link": 216
        }
       ],
       "outputs": [
@@ -1806,7 +2382,7 @@
         "widget": {
          "name": "switch"
         },
-        "link": 180
+        "link": 215
        },
        {
         "localized_name": "on_false",
@@ -1917,7 +2493,7 @@
       "type": "INT"
      },
      {
-      "id": 180,
+      "id": 215,
       "origin_id": -10,
       "origin_slot": 3,
       "target_id": 76,
@@ -1925,7 +2501,7 @@
       "type": "BOOLEAN"
      },
      {
-      "id": 181,
+      "id": 216,
       "origin_id": -10,
       "origin_slot": 4,
       "target_id": 77,
@@ -1944,12 +2520,12 @@
     }
    },
    {
-    "id": "2dcf42ab-a923-4435-8b26-adb7aa321be1",
+    "id": "1d74a971-0c94-4d02-b578-8ab78cade50d",
     "version": 1,
     "state": {
-     "lastGroupId": 20,
-     "lastNodeId": 105,
-     "lastLinkId": 201,
+     "lastGroupId": 23,
+     "lastNodeId": 126,
+     "lastLinkId": 252,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -1975,7 +2551,7 @@
     },
     "inputs": [
      {
-      "id": "d96b9023-ce07-452a-8d93-029a6dabefa8",
+      "id": "73c563b2-09e2-4cde-9bee-9190a9f5e1aa",
       "name": "values.a",
       "type": "FLOAT,INT,BOOLEAN",
       "linkIds": [
@@ -1989,7 +2565,7 @@
       ]
      },
      {
-      "id": "07c5a3fe-5a07-46e6-bfe8-da0e8f442996",
+      "id": "5defe826-0dd0-4594-b250-2f4b0eb9fd58",
       "name": "values.a_1",
       "type": "FLOAT,INT,BOOLEAN",
       "linkIds": [
@@ -2003,11 +2579,11 @@
       ]
      },
      {
-      "id": "f2d1c7ad-3181-4712-9409-0f20314afee5",
+      "id": "8659bae1-3a04-450c-b865-908032149fd4",
       "name": "clip",
       "type": "CLIP",
       "linkIds": [
-       170
+       204
       ],
       "localized_name": "clip",
       "pos": [
@@ -2016,11 +2592,11 @@
       ]
      },
      {
-      "id": "4ff3ef15-043f-4487-b9a8-e1821cc95bbf",
+      "id": "e28eb7a2-a13e-45c9-a44c-bfc75c2bb865",
       "name": "model",
       "type": "MODEL",
       "linkIds": [
-       165
+       197
       ],
       "localized_name": "model",
       "pos": [
@@ -2029,11 +2605,11 @@
       ]
      },
      {
-      "id": "18c50693-69e7-4553-8a4e-02e3a2cbe1d8",
+      "id": "578b6bd9-7dc1-4f05-96fe-08d2f09901d6",
       "name": "vae",
       "type": "VAE",
       "linkIds": [
-       167
+       200
       ],
       "localized_name": "vae",
       "pos": [
@@ -2042,11 +2618,11 @@
       ]
      },
      {
-      "id": "a4cb9fc4-da45-4ba6-9637-03a4f51a53bc",
+      "id": "eb96ae2c-3f1e-4373-be8b-1bd38713c8bb",
       "name": "text",
       "type": "STRING",
       "linkIds": [
-       179
+       214
       ],
       "localized_name": "text",
       "label": "prompt",
@@ -2056,7 +2632,7 @@
       ]
      },
      {
-      "id": "d54b63da-1d1d-456e-ac45-a9e9422b696d",
+      "id": "e9139e1f-388f-49f8-ad43-f912fbab6546",
       "name": "noise_seed",
       "type": "INT",
       "linkIds": [
@@ -2070,11 +2646,11 @@
       ]
      },
      {
-      "id": "260e6460-2bfc-4e91-b7b1-eba152b7b543",
+      "id": "7eb76c6e-fda6-4c81-a13c-e1aaaa030ae2",
       "name": "steps",
       "type": "INT",
       "linkIds": [
-       191
+       226
       ],
       "pos": [
        0,
@@ -2084,7 +2660,7 @@
     ],
     "outputs": [
      {
-      "id": "4ae0eb3f-14d9-48f5-9954-f13bc3854262",
+      "id": "84303729-3be2-4dec-9924-5ad4a70ec655",
       "name": "IMAGE",
       "type": "IMAGE",
       "linkIds": [
@@ -2281,13 +2857,13 @@
         "widget": {
          "name": "text"
         },
-        "link": 179
+        "link": 214
        },
        {
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 170
+        "link": 204
        }
       ],
       "outputs": [
@@ -2415,7 +2991,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": 191
+        "link": 226
        },
        {
         "localized_name": "width",
@@ -2661,7 +3237,7 @@
         "localized_name": "model",
         "name": "model",
         "type": "MODEL",
-        "link": 165
+        "link": 197
        },
        {
         "localized_name": "conditioning",
@@ -2775,7 +3351,7 @@
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 167
+        "link": 200
        }
       ],
       "outputs": [
@@ -2929,7 +3505,7 @@
       "type": "INT"
      },
      {
-      "id": 170,
+      "id": 204,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 82,
@@ -2937,7 +3513,7 @@
       "type": "CLIP"
      },
      {
-      "id": 165,
+      "id": 197,
       "origin_id": -10,
       "origin_slot": 3,
       "target_id": 86,
@@ -2945,7 +3521,7 @@
       "type": "MODEL"
      },
      {
-      "id": 167,
+      "id": 200,
       "origin_id": -10,
       "origin_slot": 4,
       "target_id": 42,
@@ -2953,7 +3529,7 @@
       "type": "VAE"
      },
      {
-      "id": 179,
+      "id": 214,
       "origin_id": -10,
       "origin_slot": 5,
       "target_id": 82,
@@ -2969,7 +3545,7 @@
       "type": "INT"
      },
      {
-      "id": 191,
+      "id": 226,
       "origin_id": -10,
       "origin_slot": 7,
       "target_id": 84,
@@ -2988,12 +3564,12 @@
     }
    },
    {
-    "id": "cb1cfd3c-8150-48a9-a31d-8c4f78023c1e",
+    "id": "d6b4a1c7-8a58-496f-99fb-7914cbf84445",
     "version": 1,
     "state": {
-     "lastGroupId": 20,
-     "lastNodeId": 105,
-     "lastLinkId": 201,
+     "lastGroupId": 23,
+     "lastNodeId": 126,
+     "lastLinkId": 252,
      "lastRerouteId": 0
     },
     "revision": 0,
@@ -3019,11 +3595,11 @@
     },
     "inputs": [
      {
-      "id": "5813e069-b54d-47ff-9780-2744a1c7e100",
+      "id": "64840750-2d77-4e80-9ad5-6518289fb205",
       "name": "clip",
       "type": "CLIP",
       "linkIds": [
-       171
+       205
       ],
       "localized_name": "clip",
       "pos": [
@@ -3032,11 +3608,11 @@
       ]
      },
      {
-      "id": "ba84a7e8-c454-4f5a-8d61-87fb49e7b444",
+      "id": "0a98b76f-c7e1-4852-9dd9-be5b6543376a",
       "name": "pixels",
       "type": "IMAGE",
       "linkIds": [
-       190
+       225
       ],
       "localized_name": "pixels",
       "label": "hunt picture",
@@ -3046,12 +3622,12 @@
       ]
      },
      {
-      "id": "3d783a88-1880-446b-a2a3-dddf730a3e71",
+      "id": "608c0434-94e4-4970-a4fe-71db47dcbaf6",
       "name": "vae",
       "type": "VAE",
       "linkIds": [
-       169,
-       168
+       202,
+       201
       ],
       "localized_name": "vae",
       "pos": [
@@ -3060,11 +3636,11 @@
       ]
      },
      {
-      "id": "abc83e03-a64b-4aac-8ee4-56173607512b",
+      "id": "d4d637d7-0a0f-4bcc-8803-aa9e68498228",
       "name": "model",
       "type": "MODEL",
       "linkIds": [
-       166
+       198
       ],
       "localized_name": "model",
       "pos": [
@@ -3073,7 +3649,7 @@
       ]
      },
      {
-      "id": "45c6d737-352d-4349-972a-55ccfa63477f",
+      "id": "9a708c76-7e40-4dea-ae35-65b0a59d29ed",
       "name": "values.a",
       "type": "FLOAT,INT,BOOLEAN",
       "linkIds": [
@@ -3089,7 +3665,7 @@
       ]
      },
      {
-      "id": "f30b5c42-aa64-448a-b94c-f071b6c417cf",
+      "id": "c7b3ad3d-cfa7-4c65-8e90-d4b71a405b66",
       "name": "values.b",
       "type": "FLOAT,INT,BOOLEAN",
       "linkIds": [
@@ -3106,7 +3682,7 @@
       ]
      },
      {
-      "id": "6c54d7f4-042c-4107-825f-f8b22ffa5631",
+      "id": "8472ffa9-8f59-4d28-8b5a-f08ac5274e40",
       "name": "noise_seed",
       "type": "INT",
       "linkIds": [
@@ -3120,11 +3696,11 @@
       ]
      },
      {
-      "id": "f35e039f-1a14-4277-8a7b-9f634e5339e9",
+      "id": "68f0c707-5738-4b10-a0e1-365e485446f3",
       "name": "steps",
       "type": "INT",
       "linkIds": [
-       200
+       235
       ],
       "pos": [
        0,
@@ -3132,11 +3708,11 @@
       ]
      },
      {
-      "id": "ee5da44f-129d-4de2-8ca2-132febec43bc",
+      "id": "4c4ba568-d59a-4d1e-ac29-924bc383bb5e",
       "name": "prompt_strength",
       "type": "FLOAT",
       "linkIds": [
-       201
+       236
       ],
       "pos": [
        0,
@@ -3146,7 +3722,7 @@
     ],
     "outputs": [
      {
-      "id": "0ff76471-9d7e-4558-a8cc-ed9dae1afbce",
+      "id": "556b1937-60ae-48b7-bded-7810a14befec",
       "name": "IMAGE",
       "type": "IMAGE",
       "linkIds": [
@@ -3304,7 +3880,7 @@
         "localized_name": "clip",
         "name": "clip",
         "type": "CLIP",
-        "link": 171
+        "link": 205
        }
       ],
       "outputs": [
@@ -3346,13 +3922,13 @@
         "localized_name": "pixels",
         "name": "pixels",
         "type": "IMAGE",
-        "link": 190
+        "link": 225
        },
        {
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 169
+        "link": 202
        }
       ],
       "outputs": [
@@ -3434,7 +4010,7 @@
         "localized_name": "model",
         "name": "model",
         "type": "MODEL",
-        "link": 166
+        "link": 198
        },
        {
         "localized_name": "prompt_strength",
@@ -3443,7 +4019,7 @@
         "widget": {
          "name": "prompt_strength"
         },
-        "link": 201
+        "link": 236
        }
       ],
       "outputs": [
@@ -3571,7 +4147,7 @@
         "widget": {
          "name": "steps"
         },
-        "link": 200
+        "link": 235
        },
        {
         "localized_name": "width",
@@ -3926,7 +4502,7 @@
         "localized_name": "vae",
         "name": "vae",
         "type": "VAE",
-        "link": 168
+        "link": 201
        }
       ],
       "outputs": [
@@ -4106,7 +4682,7 @@
       "type": "STRING"
      },
      {
-      "id": 171,
+      "id": 205,
       "origin_id": -10,
       "origin_slot": 0,
       "target_id": 92,
@@ -4114,7 +4690,7 @@
       "type": "CLIP"
      },
      {
-      "id": 190,
+      "id": 225,
       "origin_id": -10,
       "origin_slot": 1,
       "target_id": 100,
@@ -4122,7 +4698,7 @@
       "type": "IMAGE"
      },
      {
-      "id": 169,
+      "id": 202,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 100,
@@ -4130,7 +4706,7 @@
       "type": "VAE"
      },
      {
-      "id": 168,
+      "id": 201,
       "origin_id": -10,
       "origin_slot": 2,
       "target_id": 74,
@@ -4138,7 +4714,7 @@
       "type": "VAE"
      },
      {
-      "id": 166,
+      "id": 198,
       "origin_id": -10,
       "origin_slot": 3,
       "target_id": 91,
@@ -4202,7 +4778,7 @@
       "type": "INT"
      },
      {
-      "id": 200,
+      "id": 235,
       "origin_id": -10,
       "origin_slot": 7,
       "target_id": 94,
@@ -4210,12 +4786,1473 @@
       "type": "INT"
      },
      {
-      "id": 201,
+      "id": 236,
       "origin_id": -10,
       "origin_slot": 8,
       "target_id": 91,
       "target_slot": 1,
       "type": "FLOAT"
+     }
+    ],
+    "extra": {
+     "ds": {
+      "scale": 0.75,
+      "offset": [
+       360,
+       120
+      ]
+     }
+    }
+   },
+   {
+    "id": "16c020ca-38e5-42cc-bcfc-b0d51fc0f8bd",
+    "version": 1,
+    "state": {
+     "lastGroupId": 23,
+     "lastNodeId": 126,
+     "lastLinkId": 252,
+     "lastRerouteId": 0
+    },
+    "revision": 0,
+    "config": {},
+    "name": "Edit",
+    "inputNode": {
+     "id": -10,
+     "bounding": [
+      -260,
+      30,
+      128,
+      248
+     ]
+    },
+    "outputNode": {
+     "id": -20,
+     "bounding": [
+      1800,
+      30,
+      128,
+      68
+     ]
+    },
+    "inputs": [
+     {
+      "id": "5e823d3d-10c6-41ad-a0fa-2be755cf78e1",
+      "name": "values.a",
+      "type": "*",
+      "linkIds": [
+       165
+      ],
+      "localized_name": "a",
+      "label": "instruction",
+      "shape": 7,
+      "pos": [
+       51,
+       24
+      ]
+     },
+     {
+      "id": "f85e40c1-5893-4b14-97b8-5828bdc1d927",
+      "name": "clip",
+      "type": "CLIP",
+      "linkIds": [
+       206
+      ],
+      "localized_name": "clip",
+      "pos": [
+       51,
+       44
+      ]
+     },
+     {
+      "id": "895707f4-313d-47c7-a0f7-80023d580544",
+      "name": "image_1",
+      "type": "IMAGE",
+      "linkIds": [
+       170
+      ],
+      "localized_name": "image_1",
+      "label": "image 1",
+      "pos": [
+       51,
+       64
+      ]
+     },
+     {
+      "id": "3fc59a50-fa0b-4ac4-889e-5366af0f8dca",
+      "name": "image_2",
+      "type": "IMAGE",
+      "linkIds": [
+       171
+      ],
+      "localized_name": "image_2",
+      "label": "image 2",
+      "shape": 7,
+      "pos": [
+       51,
+       84
+      ]
+     },
+     {
+      "id": "d4af94f1-4729-4879-babb-40d6146bbdb6",
+      "name": "image_3",
+      "type": "IMAGE",
+      "linkIds": [
+       172
+      ],
+      "localized_name": "image_3",
+      "label": "image 3",
+      "shape": 7,
+      "pos": [
+       51,
+       104
+      ]
+     },
+     {
+      "id": "22ccd6e5-a89b-4e27-9d1a-e0dbee06c821",
+      "name": "width",
+      "type": "INT",
+      "linkIds": [
+       173
+      ],
+      "localized_name": "width",
+      "label": "Size box width",
+      "shape": 7,
+      "pos": [
+       51,
+       124
+      ]
+     },
+     {
+      "id": "eb2750cf-229b-45da-b468-cc8e10de83dd",
+      "name": "height",
+      "type": "INT",
+      "linkIds": [
+       174
+      ],
+      "localized_name": "height",
+      "label": "Size box height",
+      "shape": 7,
+      "pos": [
+       51,
+       144
+      ]
+     },
+     {
+      "id": "2605334d-3d60-4590-867a-372a54877dec",
+      "name": "model",
+      "type": "MODEL",
+      "linkIds": [
+       199
+      ],
+      "localized_name": "model",
+      "pos": [
+       51,
+       164
+      ]
+     },
+     {
+      "id": "f065f16e-ea9d-4949-be81-1e25b6711914",
+      "name": "vae",
+      "type": "VAE",
+      "linkIds": [
+       203
+      ],
+      "localized_name": "vae",
+      "pos": [
+       51,
+       204
+      ]
+     },
+     {
+      "id": "c0b5e2be-64e4-47d3-95d6-2a0636529bcd",
+      "name": "noise_seed",
+      "type": "INT",
+      "linkIds": [
+       175
+      ],
+      "localized_name": "noise_seed",
+      "label": "seed",
+      "pos": [
+       51,
+       184
+      ]
+     },
+     {
+      "id": "fbb8abb9-e591-4f27-ac5f-1ba1b5c45bfd",
+      "name": "steps",
+      "type": "INT",
+      "linkIds": [
+       248
+      ],
+      "pos": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "d3b57a37-e010-4e75-9c6c-e26d3110647a",
+      "name": "prompt_strength",
+      "type": "FLOAT",
+      "linkIds": [
+       249
+      ],
+      "pos": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "5eb256a1-e87d-493c-8c3b-1cd35742a08a",
+      "name": "result size",
+      "type": "COMBO",
+      "linkIds": [
+       250
+      ],
+      "pos": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "a1fe66b8-90aa-47ae-834a-b85fa26af4c6",
+      "name": "megapixels",
+      "type": "FLOAT",
+      "linkIds": [
+       251
+      ],
+      "pos": [
+       0,
+       0
+      ]
+     },
+     {
+      "id": "384d7729-0a11-4f84-9438-cb83e2dca283",
+      "name": "keep unchanged pixels",
+      "type": "BOOLEAN",
+      "linkIds": [
+       252
+      ],
+      "pos": [
+       0,
+       0
+      ]
+     }
+    ],
+    "outputs": [
+     {
+      "id": "62d3319c-f940-42f4-8044-fb6f007adc14",
+      "name": "IMAGE",
+      "type": "IMAGE",
+      "linkIds": [
+       196
+      ],
+      "localized_name": "IMAGE",
+      "label": "picture",
+      "pos": [
+       24,
+       24
+      ]
+     }
+    ],
+    "widgets": [],
+    "nodes": [
+     {
+      "id": 106,
+      "type": "StringFormat",
+      "pos": [
+       0,
+       60
+      ],
+      "size": [
+       390,
+       148
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "StringFormat"
+      },
+      "inputs": [
+       {
+        "name": "values",
+        "type": "COMFY_AUTOGROW_V3",
+        "link": null
+       },
+       {
+        "localized_name": "a",
+        "name": "values.a",
+        "shape": 7,
+        "type": "*",
+        "link": 165
+       },
+       {
+        "localized_name": "b",
+        "name": "values.b",
+        "shape": 7,
+        "type": "*",
+        "link": null
+       },
+       {
+        "localized_name": "f_string",
+        "name": "f_string",
+        "type": "STRING",
+        "widget": {
+         "name": "f_string"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "STRING",
+        "name": "STRING",
+        "type": "STRING",
+        "links": [
+         177
+        ]
+       }
+      ],
+      "title": "edit prompt format",
+      "widgets_values": [
+       "<|im_start|>user\n{a}<|im_end|>\n"
+      ],
+      "widgets_values_named": {
+       "f_string": "<|im_start|>user\n{a}<|im_end|>\n"
+      }
+     },
+     {
+      "id": 111,
+      "type": "CLIPTextEncode",
+      "pos": [
+       0,
+       258
+      ],
+      "size": [
+       390,
+       90
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "CLIPTextEncode"
+      },
+      "inputs": [
+       {
+        "localized_name": "text",
+        "name": "text",
+        "type": "STRING",
+        "widget": {
+         "name": "text"
+        },
+        "link": 177
+       },
+       {
+        "localized_name": "clip",
+        "name": "clip",
+        "type": "CLIP",
+        "link": 206
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "CONDITIONING",
+        "name": "CONDITIONING",
+        "type": "CONDITIONING",
+        "links": [
+         192
+        ]
+       }
+      ],
+      "widgets_values": [
+       ""
+      ],
+      "widgets_values_named": {
+       "text": ""
+      }
+     },
+     {
+      "id": 108,
+      "type": "Ideogram46EditImages",
+      "pos": [
+       0,
+       418
+      ],
+      "size": [
+       390,
+       226
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "Ideogram46EditImages",
+       "aux_id": "Bambushu/ComfyUI-Ideogram46-EasySeedHunter"
+      },
+      "inputs": [
+       {
+        "localized_name": "conditioning",
+        "name": "conditioning",
+        "type": "CONDITIONING",
+        "link": 192
+       },
+       {
+        "localized_name": "vae",
+        "name": "vae",
+        "type": "VAE",
+        "link": 168
+       },
+       {
+        "localized_name": "image_1",
+        "name": "image_1",
+        "type": "IMAGE",
+        "link": 170
+       },
+       {
+        "localized_name": "megapixels",
+        "name": "megapixels",
+        "type": "FLOAT",
+        "widget": {
+         "name": "megapixels"
+        },
+        "link": 251
+       },
+       {
+        "localized_name": "reference_megapixels",
+        "name": "reference_megapixels",
+        "type": "FLOAT",
+        "widget": {
+         "name": "reference_megapixels"
+        },
+        "link": null
+       },
+       {
+        "localized_name": "result_size",
+        "name": "result_size",
+        "type": "COMBO",
+        "widget": {
+         "name": "result_size"
+        },
+        "link": 250
+       },
+       {
+        "localized_name": "image_2",
+        "name": "image_2",
+        "shape": 7,
+        "type": "IMAGE",
+        "link": 171
+       },
+       {
+        "localized_name": "image_3",
+        "name": "image_3",
+        "shape": 7,
+        "type": "IMAGE",
+        "link": 172
+       },
+       {
+        "localized_name": "width",
+        "name": "width",
+        "shape": 7,
+        "type": "INT",
+        "link": 173
+       },
+       {
+        "localized_name": "height",
+        "name": "height",
+        "shape": 7,
+        "type": "INT",
+        "link": 174
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "conditioning",
+        "name": "conditioning",
+        "type": "CONDITIONING",
+        "links": [
+         193
+        ]
+       },
+       {
+        "localized_name": "width",
+        "name": "width",
+        "type": "INT",
+        "links": [
+         178,
+         180,
+         182
+        ]
+       },
+       {
+        "localized_name": "height",
+        "name": "height",
+        "type": "INT",
+        "links": [
+         179,
+         181,
+         183
+        ]
+       },
+       {
+        "localized_name": "image_1",
+        "name": "image_1",
+        "type": "IMAGE",
+        "links": [
+         195
+        ]
+       }
+      ],
+      "widgets_values": [
+       2,
+       2,
+       "shape of image 1"
+      ],
+      "widgets_values_named": {
+       "megapixels": 2,
+       "reference_megapixels": 2,
+       "result_size": "shape of image 1"
+      }
+     },
+     {
+      "id": 107,
+      "type": "Ideogram46Reference",
+      "pos": [
+       440,
+       60
+      ],
+      "size": [
+       390,
+       90
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "Ideogram46Reference",
+       "aux_id": "Bambushu/ComfyUI-Ideogram46-EasySeedHunter"
+      },
+      "inputs": [
+       {
+        "localized_name": "model",
+        "name": "model",
+        "type": "MODEL",
+        "link": 199
+       },
+       {
+        "localized_name": "prompt_strength",
+        "name": "prompt_strength",
+        "type": "FLOAT",
+        "widget": {
+         "name": "prompt_strength"
+        },
+        "link": 249
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "MODEL",
+        "name": "MODEL",
+        "type": "MODEL",
+        "links": [
+         185
+        ]
+       }
+      ],
+      "widgets_values": [
+       1
+      ],
+      "widgets_values_named": {
+       "prompt_strength": 1
+      }
+     },
+     {
+      "id": 112,
+      "type": "ComfyMathExpression",
+      "pos": [
+       440,
+       220
+      ],
+      "size": [
+       390,
+       168
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "ComfyMathExpression"
+      },
+      "inputs": [
+       {
+        "localized_name": "expression",
+        "name": "expression",
+        "type": "STRING",
+        "widget": {
+         "name": "expression"
+        },
+        "link": null
+       },
+       {
+        "name": "values",
+        "type": "COMFY_AUTOGROW_V3",
+        "link": null
+       },
+       {
+        "localized_name": "a",
+        "name": "values.a",
+        "type": "FLOAT,INT,BOOLEAN",
+        "link": 178
+       },
+       {
+        "localized_name": "b",
+        "name": "values.b",
+        "shape": 7,
+        "type": "FLOAT,INT,BOOLEAN",
+        "link": 179
+       },
+       {
+        "localized_name": "c",
+        "name": "values.c",
+        "shape": 7,
+        "type": "FLOAT,INT,BOOLEAN",
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "FLOAT",
+        "name": "FLOAT",
+        "type": "FLOAT",
+        "links": [
+         184
+        ]
+       },
+       {
+        "localized_name": "INT",
+        "name": "INT",
+        "type": "INT",
+        "links": null
+       },
+       {
+        "localized_name": "BOOL",
+        "name": "BOOL",
+        "type": "BOOLEAN",
+        "links": null
+       }
+      ],
+      "title": "schedule shift for this size",
+      "widgets_values": [
+       "1.25 - 0.25 * log(a * b / 262144)"
+      ],
+      "widgets_values_named": {
+       "expression": "1.25 - 0.25 * log(a * b / 262144)"
+      }
+     },
+     {
+      "id": 113,
+      "type": "Ideogram4Scheduler",
+      "pos": [
+       440,
+       438
+      ],
+      "size": [
+       390,
+       154
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "Ideogram4Scheduler"
+      },
+      "inputs": [
+       {
+        "localized_name": "steps",
+        "name": "steps",
+        "type": "INT",
+        "widget": {
+         "name": "steps"
+        },
+        "link": 248
+       },
+       {
+        "localized_name": "width",
+        "name": "width",
+        "type": "INT",
+        "widget": {
+         "name": "width"
+        },
+        "link": 180
+       },
+       {
+        "localized_name": "height",
+        "name": "height",
+        "type": "INT",
+        "widget": {
+         "name": "height"
+        },
+        "link": 181
+       },
+       {
+        "localized_name": "mu",
+        "name": "mu",
+        "type": "FLOAT",
+        "widget": {
+         "name": "mu"
+        },
+        "link": 184
+       },
+       {
+        "localized_name": "std",
+        "name": "std",
+        "type": "FLOAT",
+        "widget": {
+         "name": "std"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "SIGMAS",
+        "name": "SIGMAS",
+        "type": "SIGMAS",
+        "links": [
+         189
+        ]
+       }
+      ],
+      "title": "Ideogram 4 Scheduler (12 steps)",
+      "widgets_values": [
+       12,
+       1024,
+       1024,
+       0,
+       2.25
+      ],
+      "widgets_values_named": {
+       "steps": 12,
+       "width": 1024,
+       "height": 1024,
+       "mu": 0,
+       "std": 2.25
+      }
+     },
+     {
+      "id": 114,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [
+       440,
+       662
+      ],
+      "size": [
+       390,
+       106
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "EmptyFlux2LatentImage"
+      },
+      "inputs": [
+       {
+        "localized_name": "width",
+        "name": "width",
+        "type": "INT",
+        "widget": {
+         "name": "width"
+        },
+        "link": 182
+       },
+       {
+        "localized_name": "height",
+        "name": "height",
+        "type": "INT",
+        "widget": {
+         "name": "height"
+        },
+        "link": 183
+       },
+       {
+        "localized_name": "batch_size",
+        "name": "batch_size",
+        "type": "INT",
+        "widget": {
+         "name": "batch_size"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "LATENT",
+        "name": "LATENT",
+        "type": "LATENT",
+        "links": [
+         190
+        ]
+       }
+      ],
+      "widgets_values": [
+       1024,
+       1024,
+       1
+      ],
+      "widgets_values_named": {
+       "width": 1024,
+       "height": 1024,
+       "batch_size": 1
+      }
+     },
+     {
+      "id": 118,
+      "type": "RandomNoise",
+      "pos": [
+       880,
+       60
+      ],
+      "size": [
+       390,
+       82
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "RandomNoise"
+      },
+      "inputs": [
+       {
+        "localized_name": "noise_seed",
+        "name": "noise_seed",
+        "type": "INT",
+        "widget": {
+         "name": "noise_seed"
+        },
+        "link": 175
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "NOISE",
+        "name": "NOISE",
+        "type": "NOISE",
+        "links": [
+         186
+        ]
+       }
+      ],
+      "widgets_values": [
+       0,
+       "randomize"
+      ],
+      "widgets_values_named": {
+       "noise_seed": 0,
+       "control_after_generate": "randomize"
+      }
+     },
+     {
+      "id": 117,
+      "type": "KSamplerSelect",
+      "pos": [
+       880,
+       212
+      ],
+      "size": [
+       390,
+       60
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "KSamplerSelect"
+      },
+      "inputs": [
+       {
+        "localized_name": "sampler_name",
+        "name": "sampler_name",
+        "type": "COMBO",
+        "widget": {
+         "name": "sampler_name"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "SAMPLER",
+        "name": "SAMPLER",
+        "type": "SAMPLER",
+        "links": [
+         188
+        ]
+       }
+      ],
+      "widgets_values": [
+       "euler"
+      ],
+      "widgets_values_named": {
+       "sampler_name": "euler"
+      }
+     },
+     {
+      "id": 115,
+      "type": "BasicGuider",
+      "pos": [
+       880,
+       342
+      ],
+      "size": [
+       390,
+       46
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "BasicGuider"
+      },
+      "inputs": [
+       {
+        "localized_name": "model",
+        "name": "model",
+        "type": "MODEL",
+        "link": 185
+       },
+       {
+        "localized_name": "conditioning",
+        "name": "conditioning",
+        "type": "CONDITIONING",
+        "link": 193
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "GUIDER",
+        "name": "GUIDER",
+        "type": "GUIDER",
+        "links": [
+         187
+        ]
+       }
+      ]
+     },
+     {
+      "id": 116,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+       1320,
+       60
+      ],
+      "size": [
+       390,
+       106
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "inputs": [
+       {
+        "localized_name": "noise",
+        "name": "noise",
+        "type": "NOISE",
+        "link": 186
+       },
+       {
+        "localized_name": "guider",
+        "name": "guider",
+        "type": "GUIDER",
+        "link": 187
+       },
+       {
+        "localized_name": "sampler",
+        "name": "sampler",
+        "type": "SAMPLER",
+        "link": 188
+       },
+       {
+        "localized_name": "sigmas",
+        "name": "sigmas",
+        "type": "SIGMAS",
+        "link": 189
+       },
+       {
+        "localized_name": "latent_image",
+        "name": "latent_image",
+        "type": "LATENT",
+        "link": 190
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "output",
+        "name": "output",
+        "type": "LATENT",
+        "links": [
+         191
+        ]
+       },
+       {
+        "localized_name": "denoised_output",
+        "name": "denoised_output",
+        "type": "LATENT",
+        "links": null
+       }
+      ]
+     },
+     {
+      "id": 109,
+      "type": "Ideogram46VAE",
+      "pos": [
+       1320,
+       236
+      ],
+      "size": [
+       390,
+       46
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "Ideogram46VAE",
+       "aux_id": "Bambushu/ComfyUI-Ideogram46-EasySeedHunter"
+      },
+      "inputs": [
+       {
+        "localized_name": "vae",
+        "name": "vae",
+        "type": "VAE",
+        "link": 203
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "VAE",
+        "name": "VAE",
+        "type": "VAE",
+        "links": [
+         168,
+         169
+        ]
+       }
+      ]
+     },
+     {
+      "id": 110,
+      "type": "VAEDecode",
+      "pos": [
+       1320,
+       352
+      ],
+      "size": [
+       390,
+       60
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "VAEDecode"
+      },
+      "inputs": [
+       {
+        "localized_name": "samples",
+        "name": "samples",
+        "type": "LATENT",
+        "link": 191
+       },
+       {
+        "localized_name": "vae",
+        "name": "vae",
+        "type": "VAE",
+        "link": 169
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "IMAGE",
+        "name": "IMAGE",
+        "type": "IMAGE",
+        "links": [
+         194
+        ]
+       }
+      ]
+     },
+     {
+      "id": 119,
+      "type": "Ideogram46KeepUnchanged",
+      "pos": [
+       1320,
+       482
+      ],
+      "size": [
+       390,
+       110
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "properties": {
+       "Node name for S&R": "Ideogram46KeepUnchanged",
+       "aux_id": "Bambushu/ComfyUI-Ideogram46-EasySeedHunter"
+      },
+      "inputs": [
+       {
+        "localized_name": "edited",
+        "name": "edited",
+        "type": "IMAGE",
+        "link": 194
+       },
+       {
+        "localized_name": "original",
+        "name": "original",
+        "type": "IMAGE",
+        "link": 195
+       },
+       {
+        "localized_name": "keep_unchanged",
+        "name": "keep_unchanged",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "keep_unchanged"
+        },
+        "link": 252
+       },
+       {
+        "localized_name": "change_threshold",
+        "name": "change_threshold",
+        "type": "FLOAT",
+        "widget": {
+         "name": "change_threshold"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "localized_name": "IMAGE",
+        "name": "IMAGE",
+        "type": "IMAGE",
+        "links": [
+         196
+        ]
+       }
+      ],
+      "widgets_values": [
+       true,
+       15
+      ],
+      "widgets_values_named": {
+       "keep_unchanged": true,
+       "change_threshold": 15
+      }
+     }
+    ],
+    "groups": [],
+    "links": [
+     {
+      "id": 177,
+      "origin_id": 106,
+      "origin_slot": 0,
+      "target_id": 111,
+      "target_slot": 0,
+      "type": "STRING"
+     },
+     {
+      "id": 192,
+      "origin_id": 111,
+      "origin_slot": 0,
+      "target_id": 108,
+      "target_slot": 0,
+      "type": "CONDITIONING"
+     },
+     {
+      "id": 168,
+      "origin_id": 109,
+      "origin_slot": 0,
+      "target_id": 108,
+      "target_slot": 1,
+      "type": "VAE"
+     },
+     {
+      "id": 180,
+      "origin_id": 108,
+      "origin_slot": 1,
+      "target_id": 113,
+      "target_slot": 1,
+      "type": "INT"
+     },
+     {
+      "id": 181,
+      "origin_id": 108,
+      "origin_slot": 2,
+      "target_id": 113,
+      "target_slot": 2,
+      "type": "INT"
+     },
+     {
+      "id": 184,
+      "origin_id": 112,
+      "origin_slot": 0,
+      "target_id": 113,
+      "target_slot": 3,
+      "type": "FLOAT"
+     },
+     {
+      "id": 182,
+      "origin_id": 108,
+      "origin_slot": 1,
+      "target_id": 114,
+      "target_slot": 0,
+      "type": "INT"
+     },
+     {
+      "id": 183,
+      "origin_id": 108,
+      "origin_slot": 2,
+      "target_id": 114,
+      "target_slot": 1,
+      "type": "INT"
+     },
+     {
+      "id": 185,
+      "origin_id": 107,
+      "origin_slot": 0,
+      "target_id": 115,
+      "target_slot": 0,
+      "type": "MODEL"
+     },
+     {
+      "id": 193,
+      "origin_id": 108,
+      "origin_slot": 0,
+      "target_id": 115,
+      "target_slot": 1,
+      "type": "CONDITIONING"
+     },
+     {
+      "id": 186,
+      "origin_id": 118,
+      "origin_slot": 0,
+      "target_id": 116,
+      "target_slot": 0,
+      "type": "NOISE"
+     },
+     {
+      "id": 187,
+      "origin_id": 115,
+      "origin_slot": 0,
+      "target_id": 116,
+      "target_slot": 1,
+      "type": "GUIDER"
+     },
+     {
+      "id": 188,
+      "origin_id": 117,
+      "origin_slot": 0,
+      "target_id": 116,
+      "target_slot": 2,
+      "type": "SAMPLER"
+     },
+     {
+      "id": 189,
+      "origin_id": 113,
+      "origin_slot": 0,
+      "target_id": 116,
+      "target_slot": 3,
+      "type": "SIGMAS"
+     },
+     {
+      "id": 190,
+      "origin_id": 114,
+      "origin_slot": 0,
+      "target_id": 116,
+      "target_slot": 4,
+      "type": "LATENT"
+     },
+     {
+      "id": 191,
+      "origin_id": 116,
+      "origin_slot": 0,
+      "target_id": 110,
+      "target_slot": 0,
+      "type": "LATENT"
+     },
+     {
+      "id": 169,
+      "origin_id": 109,
+      "origin_slot": 0,
+      "target_id": 110,
+      "target_slot": 1,
+      "type": "VAE"
+     },
+     {
+      "id": 194,
+      "origin_id": 110,
+      "origin_slot": 0,
+      "target_id": 119,
+      "target_slot": 0,
+      "type": "IMAGE"
+     },
+     {
+      "id": 195,
+      "origin_id": 108,
+      "origin_slot": 3,
+      "target_id": 119,
+      "target_slot": 1,
+      "type": "IMAGE"
+     },
+     {
+      "id": 196,
+      "origin_id": 119,
+      "origin_slot": 0,
+      "target_id": -20,
+      "target_slot": 0,
+      "type": "IMAGE"
+     },
+     {
+      "id": 178,
+      "origin_id": 108,
+      "origin_slot": 1,
+      "target_id": 112,
+      "target_slot": 2,
+      "type": "INT"
+     },
+     {
+      "id": 179,
+      "origin_id": 108,
+      "origin_slot": 2,
+      "target_id": 112,
+      "target_slot": 3,
+      "type": "INT"
+     },
+     {
+      "id": 165,
+      "origin_id": -10,
+      "origin_slot": 0,
+      "target_id": 106,
+      "target_slot": 1,
+      "type": "STRING"
+     },
+     {
+      "id": 206,
+      "origin_id": -10,
+      "origin_slot": 1,
+      "target_id": 111,
+      "target_slot": 1,
+      "type": "CLIP"
+     },
+     {
+      "id": 170,
+      "origin_id": -10,
+      "origin_slot": 2,
+      "target_id": 108,
+      "target_slot": 2,
+      "type": "IMAGE"
+     },
+     {
+      "id": 171,
+      "origin_id": -10,
+      "origin_slot": 3,
+      "target_id": 108,
+      "target_slot": 6,
+      "type": "IMAGE"
+     },
+     {
+      "id": 172,
+      "origin_id": -10,
+      "origin_slot": 4,
+      "target_id": 108,
+      "target_slot": 7,
+      "type": "IMAGE"
+     },
+     {
+      "id": 173,
+      "origin_id": -10,
+      "origin_slot": 5,
+      "target_id": 108,
+      "target_slot": 8,
+      "type": "INT"
+     },
+     {
+      "id": 174,
+      "origin_id": -10,
+      "origin_slot": 6,
+      "target_id": 108,
+      "target_slot": 9,
+      "type": "INT"
+     },
+     {
+      "id": 199,
+      "origin_id": -10,
+      "origin_slot": 7,
+      "target_id": 107,
+      "target_slot": 0,
+      "type": "MODEL"
+     },
+     {
+      "id": 203,
+      "origin_id": -10,
+      "origin_slot": 8,
+      "target_id": 109,
+      "target_slot": 0,
+      "type": "VAE"
+     },
+     {
+      "id": 175,
+      "origin_id": -10,
+      "origin_slot": 9,
+      "target_id": 118,
+      "target_slot": 0,
+      "type": "INT"
+     },
+     {
+      "id": 248,
+      "origin_id": -10,
+      "origin_slot": 10,
+      "target_id": 113,
+      "target_slot": 0,
+      "type": "INT"
+     },
+     {
+      "id": 249,
+      "origin_id": -10,
+      "origin_slot": 11,
+      "target_id": 107,
+      "target_slot": 1,
+      "type": "FLOAT"
+     },
+     {
+      "id": 250,
+      "origin_id": -10,
+      "origin_slot": 12,
+      "target_id": 108,
+      "target_slot": 5,
+      "type": "COMBO"
+     },
+     {
+      "id": 251,
+      "origin_id": -10,
+      "origin_slot": 13,
+      "target_id": 108,
+      "target_slot": 3,
+      "type": "FLOAT"
+     },
+     {
+      "id": 252,
+      "origin_id": -10,
+      "origin_slot": 14,
+      "target_id": 119,
+      "target_slot": 2,
+      "type": "BOOLEAN"
      }
     ],
     "extra": {
